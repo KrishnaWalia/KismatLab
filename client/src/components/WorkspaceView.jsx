@@ -17,6 +17,7 @@ export default function WorkspaceView({ match, user, onBack }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState('deals');
   const [activeQrPass, setActiveQrPass] = useState(null);
+  const [externalMessage, setExternalMessage] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -41,36 +42,63 @@ export default function WorkspaceView({ match, user, onBack }) {
 
   const emitWithAck = (event, payload) =>
     new Promise((resolve, reject) => {
-      getSocket().emit(event, payload, (ack) => {
+      const socket = getSocket();
+      if (!socket.connected) {
+        reject(new Error('socket_offline'));
+        return;
+      }
+      socket.emit(event, payload, (ack) => {
         if (ack?.ok) resolve(ack.message);
         else reject(new Error(ack?.error || `${event} failed`));
       });
     });
 
   const handleProposeDate = async (restaurantId, scheduledTime) => {
-    await emitWithAck('propose_date_card', {
-      matchId: match.matchId,
-      senderId: user.id,
-      restaurantId,
-      scheduledTime,
-    });
+    let msg;
+    try {
+      msg = await emitWithAck('propose_date_card', {
+        matchId: match.matchId,
+        senderId: user.id,
+        restaurantId,
+        scheduledTime,
+      });
+    } catch {
+      const res = await api.proposeDate(match.matchId, {
+        senderId: user.id,
+        restaurantId,
+        scheduledTime,
+      });
+      msg = res.message;
+    }
+    if (msg) setExternalMessage(msg);
     setMobileTab('chat');
   };
 
   const handleSendPlan = async (content, metadata) => {
-    await emitWithAck('send_message', {
-      matchId: match.matchId,
-      senderId: user.id,
-      content,
-      messageType: 'trip_plan',
-      metadata,
-    });
+    let msg;
+    try {
+      msg = await emitWithAck('send_message', {
+        matchId: match.matchId,
+        senderId: user.id,
+        content,
+        messageType: 'trip_plan',
+        metadata,
+      });
+    } catch {
+      const res = await api.sendMessage(match.matchId, {
+        senderId: user.id,
+        content,
+        messageType: 'trip_plan',
+        metadata,
+      });
+      msg = res.message;
+    }
+    if (msg) setExternalMessage(msg);
     setMobileTab('chat');
   };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      {/* Top breadcrumb + Blender triggers */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <button
@@ -147,7 +175,6 @@ export default function WorkspaceView({ match, user, onBack }) {
         })}
       </div>
 
-      {/* 2-Column Split Screen */}
       <div className="grid items-start gap-6 lg:grid-cols-12">
         <div className={`lg:col-span-5 ${mobileTab === 'report' ? 'block' : 'hidden lg:block'}`}>
           <CompatibilityPanel
@@ -167,6 +194,7 @@ export default function WorkspaceView({ match, user, onBack }) {
             matchId={match.matchId}
             user={user}
             partner={partner}
+            externalMessage={externalMessage}
             onOpenPlanner={openPlanner}
             onViewQrPass={setActiveQrPass}
           />

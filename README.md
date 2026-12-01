@@ -28,9 +28,12 @@ KismatLab is a full-stack PERN + Neon PostgreSQL compatibility-first matchmaking
 
 ```text
 KismatLab/
-├── package.json                     # Root scripts (install:all, dev, seed, db:check, build, start)
+├── package.json                     # Root npm workspaces (`client`, `server`) & scripts
+├── vercel.json                      # Vercel SPA + /api/index serverless routing
 ├── .gitignore
 ├── README.md
+├── api/
+│   └── index.js                     # Vercel Serverless Function entrypoint (Express)
 ├── client/
 │   ├── .env.example
 │   ├── index.html                   # Syne, Plus Jakarta Sans & JetBrains Mono fonts
@@ -144,6 +147,15 @@ For production builds:
 npm run build
 npm start
 ```
+
+### 4. Deploying Full-Stack to Vercel (Client + Serverless API + Neon DB)
+This repository uses npm workspaces (`client` + `server`) and includes [vercel.json](vercel.json) plus the Express serverless entrypoint [api/index.js](api/index.js).
+
+1. Import the GitHub repo in **Vercel** (keep Root Directory empty / repo root `.`).
+2. Under **Settings → Environment Variables**, add:
+   - `DATABASE_URL` — your pooled **Neon Serverless PostgreSQL** connection string (`?sslmode=require`)
+   - `REQUIRE_NEON` — `true`
+3. Deploy — Vercel installs workspace dependencies at the root (`npm install`), builds `client/dist`, routes `/api/*` to `api/index.js` (auto-initializing `earthdistance` and seeding demo profiles/restaurants on first boot), and runs chat/date invites seamlessly via REST sync.
 
 ---
 

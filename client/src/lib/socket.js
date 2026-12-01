@@ -8,6 +8,8 @@ export function getSocket() {
     socketInstance = io(url, {
       transports: ['websocket', 'polling'],
       autoConnect: true,
+      reconnectionAttempts: 2,
+      timeout: 3500,
     });
   }
   return socketInstance;

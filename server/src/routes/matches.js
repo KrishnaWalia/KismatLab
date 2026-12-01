@@ -7,7 +7,7 @@ import {
 } from '../lib/taste.js';
 import { geoMidpoint } from '../lib/geo.js';
 import { generatePartnerReply, openingLine } from '../lib/persona.js';
-import { HttpError, findMatches, resolvePair, publicUser, listMessages, createMessage } from '../services/index.js';
+import { HttpError, findMatches, resolvePair, publicUser, listMessages, createMessage, proposeDate, acceptDateCard } from '../services/index.js';
 
 const { matches, messages } = schema;
 const router = Router();
@@ -104,6 +104,41 @@ router.get('/:matchId/report', async (req, res, next) => {
 router.get('/:matchId/messages', async (req, res, next) => {
   try {
     res.json({ messages: await listMessages(req.params.matchId) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// REST mirrors for serverless environments (Vercel) without persistent WebSockets
+router.post('/:matchId/messages', async (req, res, next) => {
+  try {
+    const { senderId, content, messageType = 'text', metadata = {} } = req.body || {};
+    const type = ['text', 'trip_plan'].includes(messageType) ? messageType : 'text';
+    const message = await createMessage({ matchId: req.params.matchId, senderId, messageType: type, content, metadata });
+    req.app.get('io')?.to(`match:${req.params.matchId}`).emit('new_message', message);
+    res.status(201).json({ message });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/:matchId/propose-date', async (req, res, next) => {
+  try {
+    const { senderId, restaurantId, scheduledTime } = req.body || {};
+    const message = await proposeDate({ matchId: req.params.matchId, senderId, restaurantId, scheduledTime });
+    req.app.get('io')?.to(`match:${req.params.matchId}`).emit('new_message', message);
+    res.status(201).json({ message });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/:matchId/accept-date', async (req, res, next) => {
+  try {
+    const { messageId, accepterId } = req.body || {};
+    const message = await acceptDateCard({ matchId: req.params.matchId, messageId, accepterId });
+    req.app.get('io')?.to(`match:${req.params.matchId}`).emit('message_updated', message);
+    res.json({ message });
   } catch (err) {
     next(err);
   }

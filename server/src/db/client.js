@@ -1,12 +1,12 @@
 // Database bootstrap.
 //  • DATABASE_URL set  → Neon serverless PostgreSQL (WebSocket Pool) + Drizzle
-//  • DATABASE_URL unset → embedded PGlite (real Postgres in WASM, with the same
-//    cube + earthdistance extensions) unless REQUIRE_NEON=true.
+//  • DATABASE_URL unset → embedded PGlite locally (unless REQUIRE_NEON=true or VERCEL)
 import '../env.js';
-import { readFileSync, rmSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { isPlaceholderDbUrl } from '../env.js';
+import { SCHEMA_SQL } from './schemaSql.js';
 import * as schema from './schema.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -16,8 +16,8 @@ let db = null;
 let mode = null;
 let dbHost = 'embedded-pglite';
 let pgVersion = '';
-let rawQuery = null; // (text, params) => Promise<{ rows }>
-let execScript = null; // (multiStatementSql) => Promise<void>
+let rawQuery = null;
+let execScript = null;
 let activePool = null;
 let activePglite = null;
 let initPromise = null;
@@ -68,6 +68,12 @@ async function connect() {
   const usingPlaceholder = isPlaceholderDbUrl(url);
   const requireNeon = String(process.env.REQUIRE_NEON || '').toLowerCase() === 'true';
 
+  if (process.env.VERCEL && usingPlaceholder) {
+    throw new Error(
+      'DATABASE_URL is missing in Vercel Environment Variables. Add your Neon PostgreSQL URL and redeploy.',
+    );
+  }
+
   if (requireNeon && usingPlaceholder) {
     throw new Error(
       'REQUIRE_NEON=true is set, but DATABASE_URL is missing or invalid. Set your Neon pooled connection string in .env.local or server/.env.',
@@ -105,8 +111,7 @@ async function connect() {
     dbHost = 'local-pglite';
   }
 
-  const ddl = readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
-  await execScript(ddl);
+  await execScript(SCHEMA_SQL);
 
   try {
     const vRes = await rawQuery('SELECT version() AS v');

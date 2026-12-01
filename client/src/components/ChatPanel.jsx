@@ -47,7 +47,14 @@ function QrThumb({ payload }) {
   );
 }
 
-export default function ChatPanel({ matchId, user, partner, onOpenPlanner, onViewQrPass }) {
+export default function ChatPanel({
+  matchId,
+  user,
+  partner,
+  externalMessage,
+  onOpenPlanner,
+  onViewQrPass,
+}) {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [connected, setConnected] = useState(false);
@@ -68,6 +75,12 @@ export default function ChatPanel({ matchId, user, partner, onOpenPlanner, onVie
       return [...prev, msg];
     });
   };
+
+  useEffect(() => {
+    if (externalMessage && externalMessage.matchId === matchId) {
+      upsertMessage(externalMessage);
+    }
+  }, [externalMessage, matchId]);
 
   useEffect(() => {
     let alive = true;
@@ -123,6 +136,20 @@ export default function ChatPanel({ matchId, user, partner, onOpenPlanner, onVie
     };
   }, [matchId, user.id]);
 
+  // Gentle REST polling fallback when running serverless (Socket.io offline)
+  useEffect(() => {
+    if (connected) return;
+    const timer = setInterval(() => {
+      api
+        .getMessages(matchId)
+        .then((res) => {
+          if (Array.isArray(res.messages)) setMessages(res.messages);
+        })
+        .catch(() => {});
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [connected, matchId]);
+
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -131,6 +158,10 @@ export default function ChatPanel({ matchId, user, partner, onOpenPlanner, onVie
   const emitSocket = (event, payload) =>
     new Promise((resolve, reject) => {
       const socket = getSocket();
+      if (!socket.connected) {
+        reject(new Error('socket_offline'));
+        return;
+      }
       socket.emit(event, payload, (ack) => {
         if (ack?.ok) resolve(ack.message);
         else reject(new Error(ack?.error || `${event} failed`));
@@ -142,13 +173,25 @@ export default function ChatPanel({ matchId, user, partner, onOpenPlanner, onVie
     if (!content) return;
     setError('');
     const socket = getSocket();
-    socket.emit('typing', { matchId, userId: user.id, isTyping: false });
-    const saved = await emitSocket('send_message', {
-      matchId,
-      senderId: user.id,
-      content,
-      messageType: 'text',
-    });
+    if (socket.connected) {
+      socket.emit('typing', { matchId, userId: user.id, isTyping: false });
+    }
+    let saved;
+    try {
+      saved = await emitSocket('send_message', {
+        matchId,
+        senderId: user.id,
+        content,
+        messageType: 'text',
+      });
+    } catch {
+      const res = await api.sendMessage(matchId, {
+        senderId: user.id,
+        content,
+        messageType: 'text',
+      });
+      saved = res.message;
+    }
     upsertMessage(saved);
   };
 
@@ -168,6 +211,7 @@ export default function ChatPanel({ matchId, user, partner, onOpenPlanner, onVie
   const handleDraftChange = (val) => {
     setDraft(val);
     const socket = getSocket();
+    if (!socket.connected) return;
     socket.emit('typing', { matchId, userId: user.id, isTyping: Boolean(val.trim()) });
     clearTimeout(typingTimerRef.current);
     typingTimerRef.current = setTimeout(() => {
@@ -179,11 +223,18 @@ export default function ChatPanel({ matchId, user, partner, onOpenPlanner, onVie
     setAcceptingId(messageId);
     setError('');
     try {
-      const updated = await emitSocket('accept_date_card', {
-        matchId,
-        messageId,
-        accepterId: partner?.id || user.id,
-      });
+      const accepterId = partner?.id || user.id;
+      let updated;
+      try {
+        updated = await emitSocket('accept_date_card', {
+          matchId,
+          messageId,
+          accepterId,
+        });
+      } catch {
+        const res = await api.acceptDate(matchId, { messageId, accepterId });
+        updated = res.message;
+      }
       upsertMessage(updated);
       confetti({
         particleCount: 55,
@@ -219,7 +270,6 @@ export default function ChatPanel({ matchId, user, partner, onOpenPlanner, onVie
 
   return (
     <div className="flex h-[680px] flex-col overflow-hidden rounded-3xl border border-white/[0.08] bg-[#141417] shadow-2xl">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0B0B0D]/80 px-4 py-3.5 sm:px-5">
         <div className="flex items-center gap-3">
           <div
@@ -235,12 +285,8 @@ export default function ChatPanel({ matchId, user, partner, onOpenPlanner, onVie
                 {partnerName}
               </h3>
               <span className="inline-flex items-center gap-1 rounded-full border border-[#CCFF00]/30 bg-[#CCFF00]/10 px-2 py-0.5 font-mono text-[9.5px] font-bold text-[#CCFF00]">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    connected ? 'bg-[#CCFF00]' : 'bg-[#FF3B5C]'
-                  }`}
-                />
-                {connected ? 'LIVE SOCKET' : 'CONNECTING'}
+                <span className="h-1.5 w-1.5 rounded-full bg-[#CCFF00]" />
+                {connected ? 'LIVE SOCKET' : 'LIVE SYNC'}
               </span>
             </div>
             <p className="font-mono text-[10px] text-zinc-400">
@@ -272,14 +318,13 @@ export default function ChatPanel({ matchId, user, partner, onOpenPlanner, onVie
         </div>
       </div>
 
-      {/* Feed */}
       <div
         ref={listRef}
         className="bg-telemetry-grid scrollbar-thin flex-1 space-y-3.5 overflow-y-auto bg-[#0B0B0D]/75 p-4 sm:p-5"
       >
         {loading ? (
           <div className="py-12 text-center font-mono text-xs text-zinc-500">
-            HYDRATING SOCKET STREAM…
+            HYDRATING CHAT STREAM…
           </div>
         ) : messages.length === 0 ? (
           <div className="mx-auto max-w-sm rounded-3xl border border-white/[0.08] bg-[#141417] p-5 text-center text-xs text-zinc-400">
@@ -517,7 +562,6 @@ export default function ChatPanel({ matchId, user, partner, onOpenPlanner, onVie
         )}
       </div>
 
-      {/* Quick Icebreakers */}
       {!loading && messages.length <= 3 && (
         <div className="scrollbar-thin flex gap-1.5 overflow-x-auto border-t border-white/[0.06] bg-[#141417] px-3 py-2">
           {ICEBREAKERS.map((prompt) => (
@@ -539,7 +583,6 @@ export default function ChatPanel({ matchId, user, partner, onOpenPlanner, onVie
         </div>
       )}
 
-      {/* Composer */}
       <form
         onSubmit={handleSendText}
         className="flex items-center gap-2 border-t border-white/[0.08] bg-[#141417] p-3 sm:px-4"

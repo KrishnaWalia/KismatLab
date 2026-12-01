@@ -2,14 +2,19 @@
   "name": "kismatlab",
   "private": true,
   "version": "1.0.0",
+  "type": "module",
   "description": "KismatLab — compatibility-first local matchmaking & date planning (PERN + Neon PostgreSQL)",
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
-    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
-    "dev": "concurrently -n server,client -c magenta,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
-    "seed": "npm run seed --prefix server",
-    "db:check": "npm run db:check --prefix server",
-    "build": "npm run build --prefix client",
-    "start": "npm start --prefix server"
+    "install:all": "npm install",
+    "dev": "concurrently -n server,client -c magenta,cyan \"npm run dev --workspace=server\" \"npm run dev --workspace=client\"",
+    "seed": "npm run seed --workspace=server",
+    "db:check": "npm run db:check --workspace=server",
+    "build": "npm run build --workspace=client",
+    "start": "npm run start --workspace=server"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"

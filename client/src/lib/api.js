@@ -21,7 +21,7 @@ async function request(path, options = {}) {
   if (!res.ok) {
     if (res.status >= 500 && (!text || text.trim().startsWith('<'))) {
       throw new Error(
-        'Backend API server is not reachable on port 4000. Ensure `npm run dev` is running.',
+        'Backend API server is not reachable. Check DATABASE_URL or server logs.',
       );
     }
     throw new Error(data?.error || `Request failed (${res.status})`);
@@ -57,6 +57,12 @@ export const api = {
   getReport: (matchId, viewerId) =>
     request(`/api/matches/${matchId}/report?viewer=${encodeURIComponent(viewerId)}`),
   getMessages: (matchId) => request(`/api/matches/${matchId}/messages`),
+  sendMessage: (matchId, payload) =>
+    request(`/api/matches/${matchId}/messages`, { method: 'POST', body: payload }),
+  proposeDate: (matchId, payload) =>
+    request(`/api/matches/${matchId}/propose-date`, { method: 'POST', body: payload }),
+  acceptDate: (matchId, payload) =>
+    request(`/api/matches/${matchId}/accept-date`, { method: 'POST', body: payload }),
   simulateReply: (matchId, viewerId) =>
     request(`/api/matches/${matchId}/simulate-reply`, {
       method: 'POST',
