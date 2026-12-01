@@ -41,7 +41,7 @@ export async function resolvePair(matchId, viewerId) {
   return { match: m, me, partner };
 }
 
-// ── Matching: SQL earthdistance radius filter + JS cosine similarity ────
+// ── Matching: SQL earthdistance radius + ±2 age filter + JS cosine ────
 const MATCH_SQL = `
   SELECT c.id, c.name, c.age, c.gender, c.city, c.occupation, c.bio,
          c.latitude, c.longitude, c.taste_vector,
@@ -51,12 +51,13 @@ const MATCH_SQL = `
   JOIN users c ON c.id <> u.id
   WHERE u.id = $1
     AND (u.preferred_gender = 'everyone' OR c.gender = u.preferred_gender)
+    AND c.age BETWEEN (u.age - 2) AND (u.age + 2)
     AND earth_box(ll_to_earth(u.latitude, u.longitude), $2 * 1000.0) @> ll_to_earth(c.latitude, c.longitude)
     AND earth_distance(ll_to_earth(u.latitude, u.longitude),
                        ll_to_earth(c.latitude, c.longitude)) / 1000.0 <= $2
   ORDER BY distance_km`;
 
-// Gender-eligible profiles that the radius filter excluded (proof the geo-fence works)
+// Age- & gender-eligible profiles excluded by radius filter (proof the geo-fence works)
 const OUT_OF_RANGE_SQL = `
   SELECT c.id, c.name, c.age, c.city, c.latitude, c.longitude,
          earth_distance(ll_to_earth(u.latitude, u.longitude),
@@ -65,8 +66,24 @@ const OUT_OF_RANGE_SQL = `
   JOIN users c ON c.id <> u.id
   WHERE u.id = $1
     AND (u.preferred_gender = 'everyone' OR c.gender = u.preferred_gender)
+    AND c.age BETWEEN (u.age - 2) AND (u.age + 2)
     AND earth_distance(ll_to_earth(u.latitude, u.longitude),
                        ll_to_earth(c.latitude, c.longitude)) / 1000.0 > $2
+  ORDER BY distance_km`;
+
+// Local gender-eligible profiles inside radius excluded by strict ±2 age limit
+const OUT_OF_AGE_SQL = `
+  SELECT c.id, c.name, c.age, c.city, c.latitude, c.longitude,
+         earth_distance(ll_to_earth(u.latitude, u.longitude),
+                        ll_to_earth(c.latitude, c.longitude)) / 1000.0 AS distance_km
+  FROM users u
+  JOIN users c ON c.id <> u.id
+  WHERE u.id = $1
+    AND (u.preferred_gender = 'everyone' OR c.gender = u.preferred_gender)
+    AND (c.age < (u.age - 2) OR c.age > (u.age + 2))
+    AND earth_box(ll_to_earth(u.latitude, u.longitude), $2 * 1000.0) @> ll_to_earth(c.latitude, c.longitude)
+    AND earth_distance(ll_to_earth(u.latitude, u.longitude),
+                       ll_to_earth(c.latitude, c.longitude)) / 1000.0 <= $2
   ORDER BY distance_km`;
 
 async function upsertMatch(userId, candidateId, score, distanceKm) {
@@ -100,9 +117,10 @@ export async function findMatches(userId, radiusParam) {
     }
   }
 
-  const [inRange, outOfRange] = await Promise.all([
+  const [inRange, outOfRange, outOfAge] = await Promise.all([
     query(MATCH_SQL, [userId, radius]),
     query(OUT_OF_RANGE_SQL, [userId, radius]),
+    query(OUT_OF_AGE_SQL, [userId, radius]),
   ]);
 
   const ranked = inRange
@@ -142,9 +160,20 @@ export async function findMatches(userId, radiusParam) {
   return {
     user: publicUser({ ...me, matchRadiusKm: radius }),
     radiusKm: radius,
-    stats: { inRadius: inRange.length, shown: results.length, outOfRange: outOfRange.length },
+    ageRange: { min: Math.max(18, me.age - 2), max: me.age + 2 },
+    stats: {
+      inRadius: inRange.length,
+      shown: results.length,
+      outOfRange: outOfRange.length,
+      outOfAge: outOfAge.length,
+    },
     matches: results,
     outOfRange: outOfRange.map((o) => ({
+      id: o.id, name: o.name, age: o.age, city: o.city,
+      latitude: o.latitude, longitude: o.longitude,
+      distanceKm: +Number(o.distance_km).toFixed(1),
+    })),
+    outOfAge: outOfAge.map((o) => ({
       id: o.id, name: o.name, age: o.age, city: o.city,
       latitude: o.latitude, longitude: o.longitude,
       distanceKm: +Number(o.distance_km).toFixed(1),

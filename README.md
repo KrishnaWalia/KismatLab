@@ -167,7 +167,7 @@ This repository uses npm workspaces (`client` + `server`) and includes [vercel.j
 - `POST /api/users/onboard` — Create/update a user with GPS coordinates, radius (`30–40`), and 15-element `tasteVector`.
 - `POST /api/users/demo-login` — Sign in with the deterministic Chandigarh demo user (`Rehaan`).
 - `GET /api/users/:id` & `PATCH /api/users/:id` — Fetch or update `matchRadiusKm` / `tasteVector`.
-- `GET /api/matches/:userId?radius=30..40` — Filters via `earth_box` + `earth_distance <= radius`, ranks top 5 by Cosine Similarity, and returns `outOfRange` profiles to demonstrate the geo-fence.
+- `GET /api/matches/:userId?radius=30..40` — Filters strictly by `earth_box` + `earth_distance <= radius` and `age BETWEEN (u.age - 2) AND (u.age + 2)`, ranks top 5 by Cosine Similarity, and returns `outOfRange` / `outOfAge` lists.
 - `GET /api/matches/:matchId/quiz?viewer=` — Generates 5 intuition questions from the partner's `tasteVector`.
 - `POST /api/matches/:matchId/quiz/answer` — Grades an intuition answer and returns the partner's rating insight.
 - `POST /api/matches/:matchId/unlock` — Marks `dots_unlocked = true` once all 5 questions are answered.

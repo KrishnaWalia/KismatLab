@@ -94,10 +94,17 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
-// PATCH /api/users/:id — live updates (radius, taste vector) from the dashboard
+// PATCH /api/users/:id — live updates (age, radius, taste vector) from the dashboard
 router.patch('/:id', async (req, res, next) => {
   try {
     const patch = {};
+    if (req.body.age !== undefined) {
+      const nextAge = Number(req.body.age);
+      if (!Number.isInteger(nextAge) || nextAge < 18 || nextAge > 99) {
+        throw new HttpError(400, 'Age must be between 18 and 99');
+      }
+      patch.age = nextAge;
+    }
     if (req.body.matchRadiusKm !== undefined) patch.matchRadiusKm = clampRadius(req.body.matchRadiusKm);
     if (req.body.tasteVector !== undefined) patch.tasteVector = normaliseVector(req.body.tasteVector);
     await getUser(req.params.id);

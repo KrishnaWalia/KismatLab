@@ -333,6 +333,10 @@ export default function OnboardingView({ onComplete, onBack }) {
                   onChange={(e) => setAge(e.target.value)}
                   className="mt-2 w-full rounded-2xl border border-white/[0.08] bg-[#0B0B0D] px-4 py-3 font-mono text-sm text-[#F5F5F0] outline-none transition focus:border-[#FF3B5C]"
                 />
+                <div className="mt-2 font-mono text-[10.5px] text-[#CCFF00]">
+                  MATCH WINDOW: {Math.max(18, (Number(age) || 18) - 2)}–{(Number(age) || 18) + 2}{' '}
+                  YRS (±2 STRICT)
+                </div>
               </div>
 
               <div>

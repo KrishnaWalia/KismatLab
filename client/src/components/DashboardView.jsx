@@ -117,7 +117,12 @@ export default function DashboardView({
 
   const matches = data?.matches || [];
   const outOfRange = data?.outOfRange || [];
+  const outOfAge = data?.outOfAge || [];
   const stats = data?.stats;
+  const ageRange = data?.ageRange || {
+    min: Math.max(18, (user.age || 25) - 2),
+    max: (user.age || 25) + 2,
+  };
 
   const handleRadarClick = (m) => {
     if (m.dotsUnlocked) onOpenWorkspace(m);
@@ -129,17 +134,22 @@ export default function DashboardView({
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#141417] px-3 py-1 font-mono text-[11px] font-medium text-zinc-300">
-            <MapPin className="h-3.5 w-3.5 text-[#FF3B5C]" />
-            {user.city} · {user.latitude?.toFixed(3)}°N, {user.longitude?.toFixed(3)}°E
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#141417] px-3 py-1 font-mono text-[11px] font-medium text-zinc-300">
+              <MapPin className="h-3.5 w-3.5 text-[#FF3B5C]" />
+              {user.city} · {user.latitude?.toFixed(3)}°N, {user.longitude?.toFixed(3)}°E
+            </div>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#CCFF00]/30 bg-[#CCFF00]/10 px-3 py-1 font-mono text-[11px] font-bold text-[#CCFF00]">
+              AGE {ageRange.min}–{ageRange.max} (±2 STRICT)
+            </div>
           </div>
           <h1 className="font-display mt-3 text-3xl font-extrabold text-[#F5F5F0] sm:text-4xl">
             Local Telemetry Matches for {user.name}
           </h1>
           <p className="mt-1 text-sm text-zinc-400">
             Strictly filtered inside <span className="font-mono text-[#CCFF00]">{radius} KM</span>{' '}
-            by PostgreSQL <code className="font-mono text-zinc-300">earthdistance</code> and ranked
-            by 15-point cosine similarity.
+            and ages <span className="font-mono text-[#CCFF00]">{ageRange.min}–{ageRange.max}</span>{' '}
+            (±2 yrs), then ranked by 15-point cosine similarity.
           </p>
         </div>
 
@@ -272,6 +282,23 @@ export default function DashboardView({
               ))}
             </div>
           )}
+
+          {outOfAge.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-3">
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                Excluded (outside {ageRange.min}–{ageRange.max} yrs):
+              </span>
+              {outOfAge.map((o) => (
+                <span
+                  key={o.id}
+                  className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#0B0B0D] px-2.5 py-0.5 font-mono text-[10px] text-zinc-400"
+                >
+                  <strong className="text-zinc-200">{o.name}</strong> ·{' '}
+                  <span className="text-[#FF3B5C]">{o.age} yrs</span> · {o.distanceKm} KM
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="lg:col-span-4">
@@ -306,10 +333,10 @@ export default function DashboardView({
       ) : matches.length === 0 ? (
         <div className="mt-8 rounded-3xl border border-white/[0.08] bg-[#141417] p-10 text-center">
           <p className="font-display text-lg font-bold text-[#F5F5F0]">
-            No profiles inside {radius} km yet
+            No profiles inside {radius} km and age {ageRange.min}–{ageRange.max} yet
           </p>
           <p className="mt-1 text-sm text-zinc-400">
-            Slide the geo-fence toward 40 KM to expand the radar.
+            Slide the geo-fence toward 40 KM or check the excluded age/distance chips above.
           </p>
         </div>
       ) : (
