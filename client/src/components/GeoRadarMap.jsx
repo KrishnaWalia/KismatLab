@@ -69,27 +69,27 @@ export default function GeoRadarMap({
   )} ${sy.toFixed(2)} Z`;
 
   return (
-    <div className="relative flex h-full flex-col items-center justify-between rounded-3xl border border-white/[0.08] bg-[#141417] p-4 shadow-xl">
+    <div className="relative flex h-full flex-col items-center justify-between rounded-2xl border border-white/[0.07] bg-[#121215] p-4">
       <div className="flex w-full items-center justify-between">
-        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#F5F5F0]">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F5F5F0]">
           <Compass className="h-3.5 w-3.5 text-[#CCFF00]" />
-          GPS RADAR HUD
+          Distance Radar
         </span>
-        <span className="rounded-full border border-[#CCFF00]/30 bg-[#CCFF00]/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#CCFF00]">
-          {radiusKm} KM FENCE
+        <span className="rounded-full border border-[#CCFF00]/25 bg-[#CCFF00]/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#CCFF00]">
+          {radiusKm} km
         </span>
       </div>
 
-      <div className="relative mt-2 w-full max-w-[275px]">
+      <div className="relative mt-2 w-full max-w-[230px]">
         <svg viewBox="0 0 320 320" className="w-full select-none overflow-visible">
           <defs>
             <radialGradient id="dark-fence-fill" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor="#CCFF00" stopOpacity="0.02" />
-              <stop offset="85%" stopColor="#CCFF00" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="#CCFF00" stopOpacity="0.16" />
+              <stop offset="85%" stopColor="#CCFF00" stopOpacity="0.07" />
+              <stop offset="100%" stopColor="#CCFF00" stopOpacity="0.14" />
             </radialGradient>
             <linearGradient id="dark-sweep-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#CCFF00" stopOpacity="0.28" />
+              <stop offset="0%" stopColor="#CCFF00" stopOpacity="0.22" />
               <stop offset="100%" stopColor="#CCFF00" stopOpacity="0" />
             </linearGradient>
           </defs>
@@ -103,7 +103,7 @@ export default function GeoRadarMap({
                 cy={CENTER}
                 r={km * SCALE}
                 fill="none"
-                stroke={km > 40 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.12)'}
+                stroke={km > 40 ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.11)'}
                 strokeWidth="1"
                 strokeDasharray={km > 40 ? '3 4' : undefined}
               />
@@ -115,7 +115,7 @@ export default function GeoRadarMap({
                 fontWeight="600"
                 fill="#71717A"
               >
-                {km}KM
+                {km}km
               </text>
             </g>
           ))}
@@ -123,7 +123,6 @@ export default function GeoRadarMap({
           <line x1={CENTER} y1="14" x2={CENTER} y2="306" stroke="rgba(255,255,255,0.05)" />
           <line x1="14" y1={CENTER} x2="306" y2={CENTER} stroke="rgba(255,255,255,0.05)" />
 
-          {/* Spring-animated active geo-fence */}
           <motion.circle
             cx={CENTER}
             cy={CENTER}
@@ -136,24 +135,21 @@ export default function GeoRadarMap({
             strokeDasharray="5 4"
           />
 
-          {/* Concentric subtle pulse ring */}
           <circle
             cx={CENTER}
             cy={CENTER}
             r={fenceR * 0.45}
             fill="none"
             stroke="#FF3B5C"
-            strokeOpacity="0.35"
+            strokeOpacity="0.32"
             strokeWidth="1"
             className="animate-pulse-ring"
           />
 
-          {/* Sweeping sonar cone */}
           <g className="sr-radar-sweep" style={{ transformOrigin: `${CENTER}px ${CENTER}px` }}>
             <path d={sweepPath} fill="url(#dark-sweep-grad)" />
           </g>
 
-          {/* Out-of-range blips */}
           {projectedOut.map((o) => {
             const isHover = hoveredId === o.id;
             return (
@@ -186,7 +182,6 @@ export default function GeoRadarMap({
             );
           })}
 
-          {/* In-range match blips */}
           {projectedMatches.map((m) => {
             const isHover = hoveredId === m.matchId;
             const color = m.dotsUnlocked ? '#CCFF00' : '#FF3B5C';
@@ -228,41 +223,43 @@ export default function GeoRadarMap({
           <circle cx={CENTER} cy={CENTER} r="5" fill="#F5F5F0" stroke="#0B0B0D" strokeWidth="2" />
         </svg>
 
-        <div className="mt-1 flex min-h-[30px] items-center justify-center rounded-xl border border-white/[0.06] bg-[#0B0B0D] px-3 py-1 text-center font-mono text-[10px] text-zinc-400">
+        <div className="mt-2 flex min-h-[30px] items-center justify-center rounded-xl border border-white/[0.06] bg-[#0B0B0D] px-3 py-1.5 text-center text-[11px] text-zinc-400">
           {activeItem ? (
             activeItem.profile ? (
               <span>
                 <strong className="text-[#F5F5F0]">{activeItem.profile.name}</strong> ·{' '}
-                {activeItem.distanceKm} KM ·{' '}
-                <strong className="text-[#CCFF00]">{activeItem.compatibility}% SYNC</strong>
+                <span className="font-mono">{activeItem.distanceKm} km</span> ·{' '}
+                <strong className="font-mono text-[#CCFF00]">
+                  {activeItem.compatibility}% Sync
+                </strong>
               </span>
             ) : (
               <span>
                 <strong className="text-zinc-200">{activeItem.name}</strong> ({activeItem.city}) ·{' '}
-                <span className="text-[#FF3B5C]">{activeItem.distanceKm} KM</span> · OUT OF FENCE
+                <span className="font-mono text-[#FF3B5C]">{activeItem.distanceKm} km</span>
               </span>
             )
           ) : (
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3 w-3 text-[#FF3B5C]" />
-              HOVER OR CLICK NODE · {user.city?.split(',')[0].toUpperCase()}
+              Hover or click a pin · {user.city?.split(',')[0]}
             </span>
           )}
         </div>
       </div>
 
-      <div className="mt-2.5 flex w-full items-center justify-center gap-4 font-mono text-[9.5px] text-zinc-400">
-        <span className="inline-flex items-center gap-1">
+      <div className="mt-2.5 flex w-full items-center justify-center gap-4 text-[11px] text-zinc-400">
+        <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-[#FF3B5C]" />
-          LOCKED
+          Locked
         </span>
-        <span className="inline-flex items-center gap-1">
+        <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-[#CCFF00]" />
-          UNLOCKED
+          Unlocked
         </span>
-        <span className="inline-flex items-center gap-1">
+        <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full border border-dashed border-zinc-500" />
-          &gt;{radiusKm}KM
+          &gt;{radiusKm} km
         </span>
       </div>
     </div>

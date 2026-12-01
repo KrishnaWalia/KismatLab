@@ -30,9 +30,9 @@ export default function DbStatusModal({ open, health, refreshing, onRefresh, onC
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-        className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-white/[0.1] bg-[#0B0B0D] shadow-2xl"
+        className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0B0D] shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#141417] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#121215] px-5 py-4">
           <div className="flex items-center gap-2.5">
             <span
               className={`flex h-9 w-9 items-center justify-center rounded-xl ${
@@ -43,16 +43,16 @@ export default function DbStatusModal({ open, health, refreshing, onRefresh, onC
             </span>
             <div>
               <h2 className="font-display text-lg font-extrabold text-[#F5F5F0]">
-                Database &amp; Geo Telemetry
+                Database Status
               </h2>
-              <p className="font-mono text-[10px] text-zinc-400">LIVE /API/HEALTH REPORT</p>
+              <p className="text-xs text-zinc-400">Live PostgreSQL &amp; geo-index health check</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-1.5 text-zinc-400 hover:bg-white/[0.08] hover:text-white"
+            className="rounded-xl p-1.5 text-zinc-400 transition hover:bg-white/[0.08] hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
@@ -62,8 +62,8 @@ export default function DbStatusModal({ open, health, refreshing, onRefresh, onC
           <div
             className={`rounded-2xl border p-4 ${
               isNeon
-                ? 'border-[#CCFF00]/30 bg-[#CCFF00]/[0.06]'
-                : 'border-white/[0.1] bg-[#141417]'
+                ? 'border-[#CCFF00]/25 bg-[#CCFF00]/[0.05]'
+                : 'border-white/[0.08] bg-[#121215]'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -74,33 +74,31 @@ export default function DbStatusModal({ open, health, refreshing, onRefresh, onC
                   }`}
                 />
                 <span className="text-sm font-bold text-[#F5F5F0]">
-                  {isNeon
-                    ? 'Neon Serverless PostgreSQL'
-                    : 'Local PostgreSQL Preview (PGlite)'}
+                  {isNeon ? 'Neon Serverless PostgreSQL' : 'Local PostgreSQL Preview (PGlite)'}
                 </span>
               </div>
-              <span className="rounded-lg bg-[#0B0B0D] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#CCFF00]">
+              <span className="rounded-lg bg-[#0B0B0D] px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase text-[#CCFF00]">
                 {health?.db || 'offline'}
               </span>
             </div>
 
-            <div className="mt-2 space-y-1 font-mono text-[11px] text-zinc-400">
+            <div className="mt-2.5 space-y-1 text-xs text-zinc-400">
               <div>
-                HOST: <span className="text-[#F5F5F0]">{health?.host || '—'}</span>
+                Host: <span className="font-mono text-[#F5F5F0]">{health?.host || '—'}</span>
               </div>
               {health?.pgVersion && (
                 <div>
-                  ENGINE: <span className="text-[#F5F5F0]">{health.pgVersion}</span>
+                  Engine: <span className="font-mono text-[#F5F5F0]">{health.pgVersion}</span>
                 </div>
               )}
             </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/[0.08] bg-[#141417] p-4">
-              <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-zinc-300">
+            <div className="rounded-2xl border border-white/[0.07] bg-[#121215] p-4">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
                 <Sparkles className="h-3.5 w-3.5 text-[#FF3B5C]" />
-                EXTENSIONS
+                Extensions
               </div>
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {['cube', 'earthdistance'].map((ext) => {
@@ -108,9 +106,9 @@ export default function DbStatusModal({ open, health, refreshing, onRefresh, onC
                   return (
                     <span
                       key={ext}
-                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
                         active
-                          ? 'border-[#CCFF00]/35 bg-[#CCFF00]/10 text-[#CCFF00]'
+                          ? 'border-[#CCFF00]/30 bg-[#CCFF00]/10 text-[#CCFF00]'
                           : 'border-white/10 bg-[#0B0B0D] text-zinc-500'
                       }`}
                     >
@@ -122,24 +120,24 @@ export default function DbStatusModal({ open, health, refreshing, onRefresh, onC
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/[0.08] bg-[#141417] p-4">
-              <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-zinc-300">
+            <div className="rounded-2xl border border-white/[0.07] bg-[#121215] p-4">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
                 <Server className="h-3.5 w-3.5 text-[#CCFF00]" />
-                LIVE ROW COUNTS
+                Row Counts
               </div>
-              <div className="mt-2 grid grid-cols-2 gap-1.5 font-mono text-[11px]">
+              <div className="mt-2 grid grid-cols-2 gap-1.5 text-xs">
                 {[
-                  ['USERS', counts.users ?? 0],
-                  ['SPOTS', counts.restaurants ?? 0],
-                  ['MATCHES', counts.matches ?? 0],
-                  ['MSGS', counts.messages ?? 0],
+                  ['Users', counts.users ?? 0],
+                  ['Spots', counts.restaurants ?? 0],
+                  ['Matches', counts.matches ?? 0],
+                  ['Messages', counts.messages ?? 0],
                 ].map(([label, val]) => (
                   <div
                     key={label}
-                    className="flex items-center justify-between rounded-lg bg-[#0B0B0D] px-2 py-1"
+                    className="flex items-center justify-between rounded-lg bg-[#0B0B0D] px-2.5 py-1.5"
                   >
                     <span className="text-zinc-500">{label}</span>
-                    <strong className="text-[#F5F5F0]">{val}</strong>
+                    <strong className="font-mono text-[#F5F5F0]">{val}</strong>
                   </div>
                 ))}
               </div>
@@ -147,7 +145,7 @@ export default function DbStatusModal({ open, health, refreshing, onRefresh, onC
           </div>
 
           {!isNeon && (
-            <div className="rounded-2xl border border-white/[0.08] bg-[#141417] p-4">
+            <div className="rounded-2xl border border-white/[0.07] bg-[#121215] p-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-display text-sm font-bold text-[#F5F5F0]">
                   Connect Your Cloud Neon DB
@@ -155,10 +153,14 @@ export default function DbStatusModal({ open, health, refreshing, onRefresh, onC
                 <button
                   type="button"
                   onClick={copyEnv}
-                  className="inline-flex items-center gap-1 rounded-full border border-white/[0.12] px-2.5 py-1 font-mono text-[10px] font-bold text-zinc-300 hover:border-white/25"
+                  className="inline-flex items-center gap-1 rounded-full border border-white/[0.1] px-2.5 py-1 text-[11px] font-semibold text-zinc-300 hover:border-white/25"
                 >
-                  {copied ? <Check className="h-3 w-3 text-[#CCFF00]" /> : <Copy className="h-3 w-3" />}
-                  {copied ? 'COPIED' : 'COPY .ENV'}
+                  {copied ? (
+                    <Check className="h-3 w-3 text-[#CCFF00]" />
+                  ) : (
+                    <Copy className="h-3 w-3" />
+                  )}
+                  {copied ? 'Copied' : 'Copy .env'}
                 </button>
               </div>
               <p className="mt-2 text-xs text-zinc-400">
@@ -166,28 +168,28 @@ export default function DbStatusModal({ open, health, refreshing, onRefresh, onC
                 into <code className="font-mono text-[#F5F5F0]">.env.local</code> in the project
                 root, then restart <code className="font-mono text-zinc-200">npm run dev</code>.
               </p>
-              <pre className="mt-2.5 overflow-x-auto rounded-xl border border-white/[0.06] bg-[#0B0B0D] p-3 font-mono text-[10.5px] text-[#CCFF00]">
+              <pre className="mt-2.5 overflow-x-auto rounded-xl border border-white/[0.06] bg-[#0B0B0D] p-3 font-mono text-[11px] text-[#CCFF00]">
                 {ENV_SNIPPET}
               </pre>
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-white/[0.08] bg-[#141417] px-5 py-3.5">
+        <div className="flex items-center justify-between border-t border-white/[0.07] bg-[#121215] px-5 py-3.5">
           <button
             type="button"
             onClick={onRefresh}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] px-3.5 py-2 font-mono text-[11px] font-bold text-zinc-300 hover:border-white/25 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] px-3.5 py-2 text-xs font-semibold text-zinc-300 hover:border-white/25 disabled:opacity-60"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-            {refreshing ? 'CHECKING…' : 'RE-CHECK'}
+            {refreshing ? 'Checking…' : 'Re-check'}
           </button>
 
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full bg-[#F5F5F0] px-5 py-2 text-xs font-extrabold text-[#0B0B0D] hover:bg-[#CCFF00]"
+            className="rounded-full bg-[#F5F5F0] px-5 py-2 text-xs font-bold text-[#0B0B0D] hover:bg-[#CCFF00]"
           >
             Done
           </button>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, BarChart3, CalendarPlus, MessageCircle, Waypoints } from 'lucide-react';
 import { api } from '../lib/api.js';
+import { avatarTone, initialsOf } from '../lib/avatar.js';
 import { getSocket } from '../lib/socket.js';
 import CompatibilityPanel from './CompatibilityPanel.jsx';
 import ChatPanel from './ChatPanel.jsx';
@@ -34,6 +35,7 @@ export default function WorkspaceView({ match, user, onBack }) {
   }, [match.matchId, user.id, user.tasteVector]);
 
   const partner = report?.partner || match.profile;
+  const partnerName = partner?.name || 'Match';
 
   const openPlanner = (mode = 'deals') => {
     setDrawerMode(mode);
@@ -98,32 +100,60 @@ export default function WorkspaceView({ match, user, onBack }) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      {/* Unified Workspace Header */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#121215] px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#141417] px-4 py-2 text-xs font-bold text-[#F5F5F0] transition hover:border-white/25"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#0B0B0D] px-3.5 py-1.5 text-xs font-semibold text-[#F5F5F0] transition hover:border-white/25"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Matches
           </button>
 
-          <motion.span
-            layoutId="constellation-hero"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#CCFF00]/30 bg-[#CCFF00]/10 px-3 py-1.5 font-mono text-[10px] font-bold text-[#CCFF00]"
-          >
-            <Waypoints className="h-3.5 w-3.5" />
-            CONSTELLATION UNLOCKED
-          </motion.span>
+          <span className="hidden h-5 w-px bg-white/[0.08] sm:block" />
+
+          <div className="flex items-center gap-2.5">
+            <div
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-xs font-extrabold text-white ${avatarTone(
+                partnerName,
+              )}`}
+            >
+              {initialsOf(partnerName)}
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="font-display text-base font-extrabold text-[#F5F5F0]">
+                  {partnerName}
+                  {partner?.age ? `, ${partner.age}` : ''}
+                </h1>
+                <motion.span
+                  layoutId="constellation-hero"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#CCFF00]/25 bg-[#CCFF00]/10 px-2 py-0.5 text-[10px] font-semibold text-[#CCFF00]"
+                >
+                  <Waypoints className="h-3 w-3" />
+                  Unlocked
+                </motion.span>
+              </div>
+              <p className="text-xs text-zinc-400">
+                {partner?.city || 'Tricity'} ·{' '}
+                <span className="font-mono text-zinc-300">{match.distanceKm} km</span> ·{' '}
+                <span className="font-mono font-semibold text-[#CCFF00]">
+                  {match.compatibility}% Sync
+                </span>
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Single Segmented Date & Trip Planner Controls */}
+        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/[0.08] bg-[#0B0B0D] p-1">
           <button
             type="button"
             onClick={() => openPlanner('deals')}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#CCFF00] px-4 py-2 text-xs font-extrabold text-[#0B0B0D] transition hover:bg-[#d9ff33]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#CCFF00] px-3 py-1.5 text-xs font-bold text-[#0B0B0D] transition hover:bg-[#d9ff33]"
           >
             <CalendarPlus className="h-3.5 w-3.5" />
             Midpoint Deals
@@ -131,14 +161,14 @@ export default function WorkspaceView({ match, user, onBack }) {
           <button
             type="button"
             onClick={() => openPlanner('weekend')}
-            className="rounded-full border border-white/[0.12] bg-[#141417] px-3.5 py-2 text-xs font-bold text-[#F5F5F0] transition hover:border-white/25"
+            className="rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
           >
             48h Weekend
           </button>
           <button
             type="button"
             onClick={() => openPlanner('trip')}
-            className="rounded-full border border-white/[0.12] bg-[#141417] px-3.5 py-2 text-xs font-bold text-[#F5F5F0] transition hover:border-white/25"
+            className="rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
           >
             Dream Trip
           </button>
@@ -146,10 +176,10 @@ export default function WorkspaceView({ match, user, onBack }) {
       </div>
 
       {/* Mobile Tab Switcher */}
-      <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-2xl border border-white/[0.08] bg-[#141417] p-1 lg:hidden">
+      <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-2xl border border-white/[0.07] bg-[#121215] p-1 lg:hidden">
         {[
-          { id: 'report', label: 'Telemetry Scope', icon: BarChart3 },
-          { id: 'chat', label: 'Live Chat & Dates', icon: MessageCircle },
+          { id: 'report', label: 'Compatibility', icon: BarChart3 },
+          { id: 'chat', label: 'Chat & Dates', icon: MessageCircle },
         ].map((tab) => {
           const active = mobileTab === tab.id;
           return (
@@ -206,7 +236,7 @@ export default function WorkspaceView({ match, user, onBack }) {
         initialMode={drawerMode}
         matchId={match.matchId}
         user={user}
-        partnerName={partner?.name || 'your match'}
+        partnerName={partnerName}
         onClose={() => setDrawerOpen(false)}
         onProposeDate={handleProposeDate}
         onSendPlan={handleSendPlan}

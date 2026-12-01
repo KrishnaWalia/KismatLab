@@ -3,7 +3,6 @@ import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'fram
 import {
   ArrowRight,
   Compass,
-  MapPin,
   QrCode,
   SlidersHorizontal,
   Sparkles,
@@ -22,7 +21,7 @@ function MaskedLine({ children, delay = 0, className = '' }) {
       <motion.span
         initial={{ y: '108%', opacity: 0 }}
         animate={{ y: '0%', opacity: 1 }}
-        transition={{ duration: 0.72, delay, ease: EASE }}
+        transition={{ duration: 0.7, delay, ease: EASE }}
         className={`block ${className}`}
       >
         {children}
@@ -107,8 +106,8 @@ function QuickDemoQrCard({ onDemoLogin, demoLoading }) {
     const r = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width - 0.5;
     const py = (e.clientY - r.top) / r.height - 0.5;
-    rx.set(-py * 12);
-    ry.set(px * 12);
+    rx.set(-py * 10);
+    ry.set(px * 10);
   };
 
   return (
@@ -121,16 +120,16 @@ function QuickDemoQrCard({ onDemoLogin, demoLoading }) {
         rx.set(0);
         ry.set(0);
       }}
-      initial={{ opacity: 0, y: 20, scale: 0.96 }}
+      initial={{ opacity: 0, y: 18, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.65, delay: 0.35, ease: EASE }}
+      transition={{ duration: 0.6, delay: 0.3, ease: EASE }}
       style={{ rotateX: srx, rotateY: sry, transformPerspective: 800 }}
-      className="group relative w-full max-w-[290px] rounded-3xl bg-[#F5F5F0] p-4 text-left text-[#0B0B0D] shadow-2xl shadow-black/60 transition-shadow hover:shadow-[#FF3B5C]/15 disabled:opacity-70"
+      className="group relative w-full rounded-2xl bg-[#F5F5F0] p-4 text-left text-[#0B0B0D] shadow-2xl shadow-black/50 transition-shadow hover:shadow-[#FF3B5C]/15 disabled:opacity-70"
     >
       <div className="flex items-center justify-between border-b border-dashed border-black/15 pb-3">
         <div>
-          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B5C]">
-            INSTANT PASS
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF3B5C]">
+            Instant Pass
           </span>
           <div className="font-display text-base font-extrabold tracking-tight">
             1-Click Demo Login
@@ -143,15 +142,18 @@ function QuickDemoQrCard({ onDemoLogin, demoLoading }) {
 
       <div className="mt-3 flex items-center justify-between gap-3">
         <div>
-          <div className="font-mono text-[11px] font-bold text-[#0B0B0D]">REHAAN · 27</div>
-          <div className="font-mono text-[10px] text-zinc-600">CHANDIGARH · 35KM</div>
-          <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#0B0B0D] px-2.5 py-1 font-mono text-[10px] font-bold text-[#CCFF00]">
-            <span>{demoLoading ? 'ENTERING…' : 'LAUNCH DEMO'}</span>
+          <div className="text-xs font-bold text-[#0B0B0D]">
+            Rehaan · <span className="font-mono">27</span>
+          </div>
+          <div className="text-[11px] text-zinc-600">
+            Chandigarh · <span className="font-mono">35 km</span>
+          </div>
+          <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#0B0B0D] px-3 py-1 text-[11px] font-bold text-[#CCFF00]">
+            <span>{demoLoading ? 'Entering…' : 'Launch Demo'}</span>
             <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
           </div>
         </div>
 
-        {/* Crisp mini QR matrix artwork */}
         <svg viewBox="0 0 42 42" className="h-14 w-14 shrink-0 rounded-xl bg-white p-1.5 shadow-inner">
           <rect x="2" y="2" width="12" height="12" rx="2" fill="none" stroke="#0B0B0D" strokeWidth="2.5" />
           <rect x="6" y="6" width="4" height="4" fill="#0B0B0D" />
@@ -175,17 +177,17 @@ function QuickDemoQrCard({ onDemoLogin, demoLoading }) {
 export default function LandingView({ onStartOnboarding, onDemoLogin, demoLoading }) {
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const scrollCardLeftY = useTransform(scrollYProgress, [0, 1], [0, -34]);
-  const scrollCardRightY = useTransform(scrollYProgress, [0, 1], [0, 38]);
+  const scrollCardLeftY = useTransform(scrollYProgress, [0, 1], [0, -24]);
+  const scrollCardRightY = useTransform(scrollYProgress, [0, 1], [0, 26]);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const pX = useSpring(mouseX, { stiffness: 120, damping: 22 });
-  const pY = useSpring(mouseY, { stiffness: 120, damping: 22 });
-  const card1X = useTransform(pX, [-1, 1], [-10, 10]);
-  const card2X = useTransform(pX, [-1, 1], [12, -12]);
-  const card1MY = useTransform(pY, [-1, 1], [-8, 8]);
-  const card2MY = useTransform(pY, [-1, 1], [10, -10]);
+  const pX = useSpring(mouseX, { stiffness: 120, damping: 24 });
+  const pY = useSpring(mouseY, { stiffness: 120, damping: 24 });
+  const card1X = useTransform(pX, [-1, 1], [-8, 8]);
+  const card2X = useTransform(pX, [-1, 1], [8, -8]);
+  const card1MY = useTransform(pY, [-1, 1], [-6, 6]);
+  const card2MY = useTransform(pY, [-1, 1], [6, -6]);
 
   const handleHeroMouse = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -193,7 +195,6 @@ export default function LandingView({ onStartOnboarding, onDemoLogin, demoLoadin
     mouseY.set(((e.clientY - r.top) / r.height) * 2 - 1);
   };
 
-  // Interactive calibration preview state
   const [social, setSocial] = useState(4);
   const [food, setFood] = useState(3);
   const [terrain, setTerrain] = useState(3);
@@ -210,252 +211,241 @@ export default function LandingView({ onStartOnboarding, onDemoLogin, demoLoadin
     ];
     const perk =
       food <= 4
-        ? { spot: 'Kindle & Crema', dist: '3.7 KM MIDPOINT', offer: 'Complimentary Dessert for Two', code: 'SYNC-KCR' }
+        ? { spot: 'Kindle & Crema', dist: '3.7 km midpoint', offer: 'Complimentary Dessert for Two', code: 'SYNC-KCR' }
         : food >= 7
-          ? { spot: 'The Saffron Ledger', dist: '5.4 KM MIDPOINT', offer: "Chef's Tasting Upgrade for Two", code: 'SYNC-SAF' }
-          : { spot: 'Shivalik Terrace Café', dist: '6.1 KM MIDPOINT', offer: 'Sunset Window Table + Free Dessert', code: 'SYNC-SHV' };
+          ? { spot: 'The Saffron Ledger', dist: '5.4 km midpoint', offer: "Chef's Tasting Upgrade for Two", code: 'SYNC-SAF' }
+          : { spot: 'Shivalik Terrace Café', dist: '6.1 km midpoint', offer: 'Sunset Window Table + Free Dessert', code: 'SYNC-SHV' };
     return { overall, tags, perk, advAxis: 11 - terrain };
   }, [social, food, terrain]);
 
   const marqueeItems = [
-    '35KM HYPER-LOCAL RADIUS',
-    '15-VECTOR TASTE SYNC',
-    'ZERO ENDLESS TEXTING',
-    '20% OFF FIRST DATE TABLES',
-    'NEON POSTGRES EARTHDISTANCE',
-    'RED-STRING CONSTELLATION',
+    '35km Hyper-Local Radius',
+    '15-Vector Taste Sync',
+    'Strict ±2 Year Age Window',
+    'Red-String Constellation',
+    'Midpoint Café Passes',
+    'Neon PostgreSQL Geo-Fence',
   ];
 
   return (
     <div className="relative overflow-hidden bg-[#0B0B0D]">
-      {/* ── ASYMMETRIC KINETIC HERO ───────────────────────────────────── */}
+      {/* ── CLEAN EDITORIAL HERO ─────────────────────────────────────── */}
       <section
         ref={heroRef}
         onMouseMove={handleHeroMouse}
-        className="bg-telemetry-grid relative mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:pb-24 lg:pt-12"
+        className="bg-telemetry-grid relative mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 lg:pb-20 lg:pt-14"
       >
-        {/* Ambient radial glows */}
-        <div className="pointer-events-none absolute -left-24 top-10 h-80 w-80 rounded-full bg-[#FF3B5C]/15 blur-[120px]" />
-        <div className="pointer-events-none absolute -right-20 bottom-16 h-80 w-80 rounded-full bg-[#CCFF00]/10 blur-[120px]" />
+        <div className="pointer-events-none absolute -left-24 top-10 h-80 w-80 rounded-full bg-[#FF3B5C]/12 blur-[130px]" />
+        <div className="pointer-events-none absolute -right-20 bottom-10 h-80 w-80 rounded-full bg-[#CCFF00]/8 blur-[130px]" />
 
-        <div className="relative">
-          {/* Top telemetry bar */}
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: EASE }}
-            className="mb-8 flex flex-wrap items-center justify-between gap-3"
-          >
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#141417] px-3.5 py-1.5 font-mono text-[11px] font-medium text-zinc-300">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-[#CCFF00]" />
-              CHANDIGARH TRICITY · 30–40 KM LIVE GEO-FENCE
-            </div>
-            <div className="hidden font-mono text-[11px] text-zinc-500 sm:block">
-              30.7410° N, 76.7790° E // COSINE VECTOR ENGINE v2
-            </div>
-          </motion.div>
-
-          {/* Asymmetric 2-Card Editorial Grid + Overlapping Oversized Headline */}
-          <div className="relative grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
-            {/* Card 1: Top-left candid cafe card */}
+        <div className="relative grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Column: Editorial Headline + Clear Actions + Key Metrics */}
+          <div className="lg:col-span-6">
             <motion.div
-              style={{ y: scrollCardLeftY, x: card1X }}
-              className="lg:col-span-5"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: EASE }}
+              className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#121215] px-3.5 py-1.5 text-xs font-medium text-zinc-300"
             >
-              <motion.div
-                style={{ y: card1MY }}
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, ease: EASE }}
-                className="group relative overflow-hidden rounded-3xl border border-white/[0.1] bg-[#141417] shadow-2xl shadow-black/70"
-              >
-                <div className="aspect-[4/5] w-full overflow-hidden bg-gradient-to-br from-[#23151B] via-[#141417] to-[#0B0B0D]">
-                  <img
-                    src="/images/hero-cafe.jpg"
-                    alt="Couple sharing espresso at dusk"
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-[#0B0B0D]/20 to-transparent" />
-                </div>
-
-                <div className="absolute left-4 top-4 rounded-full border border-white/15 bg-[#0B0B0D]/75 px-3 py-1 font-mono text-[10px] font-semibold text-[#CCFF00] backdrop-blur-md">
-                  98% LIFESTYLE SYNC
-                </div>
-                <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-2">
-                  <div>
-                    <div className="font-mono text-[10px] text-zinc-400">SECTOR 17 · 3.7 KM</div>
-                    <div className="text-sm font-bold text-[#F5F5F0]">
-                      Kindle &amp; Crema First Date
-                    </div>
-                  </div>
-                  <span className="rounded-lg bg-[#FF3B5C] px-2 py-1 font-mono text-[10px] font-bold text-white">
-                    BOOK CAFÉ
-                  </span>
-                </div>
-              </motion.div>
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#CCFF00]" />
+              <span>Chandigarh Tricity · 30–40 km · ±2 yrs</span>
             </motion.div>
 
-            {/* Center/Right Column: Overlapping Headline + Staggered Lower Card + Floating QR */}
-            <div className="relative flex flex-col justify-between lg:col-span-7 lg:pt-8">
-              {/* Oversized Kinetic Headline overlapping seam */}
-              <div className="relative z-20 lg:-ml-24 xl:-ml-32">
-                <h1 className="font-display text-[46px] font-extrabold uppercase leading-[0.94] tracking-[-0.04em] text-[#F5F5F0] drop-shadow-[0_12px_36px_rgba(0,0,0,0.9)] sm:text-[66px] xl:text-[84px]">
-                  <MaskedLine delay={0.06}>STOP SWIPING.</MaskedLine>
-                  <MaskedLine delay={0.16} className="text-[#FF3B5C]">
-                    DATE DIFFERENT.
-                  </MaskedLine>
-                </h1>
+            <h1 className="font-display mt-6 text-5xl font-extrabold uppercase leading-[0.98] tracking-[-0.04em] text-[#F5F5F0] sm:text-6xl xl:text-[66px]">
+              <MaskedLine delay={0.05}>Stop Swiping.</MaskedLine>
+              <MaskedLine delay={0.14} className="text-[#FF3B5C]">
+                Date Different.
+              </MaskedLine>
+            </h1>
 
-                <motion.p
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.28, ease: EASE }}
-                  className="mt-5 max-w-lg text-base font-medium leading-relaxed text-zinc-300 sm:text-lg"
-                >
-                  Where <span className="font-bold text-[#FF3B5C]">real compatibility</span> meets
-                  local dates. 15 lifestyle telemetry sliders, strict 30–40 km{' '}
-                  <span className="font-mono text-sm text-[#CCFF00]">earthdistance</span> matching,
-                  and redeemable partner café tables.
-                </motion.p>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.24, ease: EASE }}
+              className="mt-5 max-w-md text-base leading-relaxed text-zinc-400"
+            >
+              Where <span className="font-semibold text-[#F5F5F0]">real compatibility</span> meets
+              local dates — 15 taste vectors, strict <span className="font-mono text-zinc-200">30–40 km</span>{' '}
+              &amp; <span className="font-mono text-zinc-200">±2 yr</span> matching, and midpoint café perks.
+            </motion.p>
 
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.36, ease: EASE }}
-                  className="mt-6 flex flex-wrap items-center gap-3.5"
-                >
-                  <MagneticButton
-                    type="button"
-                    onClick={onStartOnboarding}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#FF3B5C] px-7 py-3.5 text-sm font-bold text-white shadow-xl shadow-[#FF3B5C]/30 transition hover:bg-[#ff264b]"
-                  >
-                    Start Taste Calibration
-                    <ArrowRight className="h-4 w-4" />
-                  </MagneticButton>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.32, ease: EASE }}
+              className="mt-7 flex flex-wrap items-center gap-3"
+            >
+              <MagneticButton
+                type="button"
+                onClick={onStartOnboarding}
+                className="inline-flex items-center gap-2 rounded-full bg-[#FF3B5C] px-7 py-3.5 text-sm font-bold text-white shadow-xl shadow-[#FF3B5C]/25 transition hover:bg-[#ff264b]"
+              >
+                Create Account
+                <ArrowRight className="h-4 w-4" />
+              </MagneticButton>
 
-                  <MagneticButton
-                    type="button"
-                    onClick={onDemoLogin}
-                    disabled={demoLoading}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/[0.14] bg-[#141417] px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-wide text-[#F5F5F0] transition hover:border-[#CCFF00]/60 hover:text-[#CCFF00]"
-                  >
-                    <Sparkles className="h-3.5 w-3.5 text-[#CCFF00]" />
-                    {demoLoading ? 'Signing in…' : '1-Click Demo'}
-                  </MagneticButton>
-                </motion.div>
+              <MagneticButton
+                type="button"
+                onClick={onDemoLogin}
+                disabled={demoLoading}
+                className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#121215] px-6 py-3.5 text-sm font-semibold text-[#F5F5F0] transition hover:border-white/25 hover:text-[#CCFF00]"
+              >
+                <Sparkles className="h-4 w-4 text-[#CCFF00]" />
+                {demoLoading ? 'Signing in…' : '1-Click Demo'}
+              </MagneticButton>
+            </motion.div>
+
+            {/* Clean 3-column metrics rail */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+              className="mt-9 grid grid-cols-3 gap-4 border-t border-white/[0.07] pt-6"
+            >
+              <div>
+                <div className="font-mono text-xl font-bold text-[#F5F5F0]">30–40 km</div>
+                <div className="mt-0.5 text-xs text-zinc-500">Strict geo-fence</div>
               </div>
+              <div>
+                <div className="font-mono text-xl font-bold text-[#CCFF00]">±2 yrs</div>
+                <div className="mt-0.5 text-xs text-zinc-500">Peer age window</div>
+              </div>
+              <div>
+                <div className="font-mono text-xl font-bold text-[#F5F5F0]">15 pts</div>
+                <div className="mt-0.5 text-xs text-zinc-500">Cosine taste sync</div>
+              </div>
+            </motion.div>
+          </div>
 
-              {/* Lower staggered image card + floating Quick Demo QR card */}
-              <div className="relative mt-10 grid items-end gap-5 sm:grid-cols-12 lg:mt-12">
+          {/* Right Column: Clean Asymmetric Photo Collage + Quick Demo Pass */}
+          <div className="lg:col-span-6">
+            <div className="grid grid-cols-12 items-start gap-4">
+              {/* Left tall photo */}
+              <motion.div style={{ y: scrollCardLeftY, x: card1X }} className="col-span-6">
                 <motion.div
-                  style={{ y: scrollCardRightY, x: card2X }}
-                  className="sm:col-span-7"
+                  style={{ y: card1MY }}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.65, ease: EASE }}
+                  className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121215] shadow-2xl shadow-black/60"
                 >
+                  <div className="aspect-[4/5] w-full overflow-hidden">
+                    <img
+                      src="/images/hero-cafe.jpg"
+                      alt="Couple sharing espresso at dusk"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/90 via-transparent to-transparent" />
+                  </div>
+                  <div className="absolute inset-x-3.5 bottom-3.5">
+                    <div className="font-mono text-[10px] text-[#CCFF00]">98% SYNC · 3.7 KM</div>
+                    <div className="mt-0.5 text-sm font-bold text-[#F5F5F0]">
+                      Kindle &amp; Crema Date
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+
+              {/* Right stacked photo + Quick Demo card */}
+              <div className="col-span-6 space-y-4 pt-6 sm:pt-8">
+                <motion.div style={{ y: scrollCardRightY, x: card2X }}>
                   <motion.div
                     style={{ y: card2MY }}
-                    initial={{ opacity: 0, y: 26 }}
+                    initial={{ opacity: 0, y: 22 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.75, delay: 0.22, ease: EASE }}
-                    className="group relative overflow-hidden rounded-3xl border border-white/[0.1] bg-[#141417] shadow-2xl shadow-black/70"
+                    transition={{ duration: 0.7, delay: 0.14, ease: EASE }}
+                    className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121215] shadow-2xl shadow-black/60"
                   >
-                    <div className="aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-[#141D26] via-[#141417] to-[#1E1418]">
+                    <div className="aspect-[4/3] w-full overflow-hidden">
                       <img
                         src="/images/hero-drive.jpg"
                         alt="Couple overlooking misty foothills at dusk"
                         className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-transparent to-transparent" />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0B0D]/90 via-transparent to-transparent" />
                     </div>
-                    <div className="absolute inset-x-4 bottom-4 flex items-center justify-between">
-                      <div>
-                        <div className="font-mono text-[10px] text-[#CCFF00]">
-                          DREAM TRIP BLENDER
-                        </div>
-                        <div className="text-xs font-bold text-[#F5F5F0]">
-                          Mountains + Coast Compromises
-                        </div>
+                    <div className="absolute inset-x-3.5 bottom-3">
+                      <div className="font-mono text-[10px] text-[#FF3B5C]">3-DAY GETAWAY</div>
+                      <div className="mt-0.5 text-xs font-bold text-[#F5F5F0]">
+                        Dream Trip Blender
                       </div>
-                      <span className="rounded-full border border-white/15 bg-[#0B0B0D]/80 px-2.5 py-1 font-mono text-[10px] text-zinc-200">
-                        38.0 KM MAX
-                      </span>
                     </div>
                   </motion.div>
                 </motion.div>
 
-                <div className="flex justify-end sm:col-span-5">
-                  <QuickDemoQrCard onDemoLogin={onDemoLogin} demoLoading={demoLoading} />
-                </div>
+                <QuickDemoQrCard onDemoLogin={onDemoLogin} demoLoading={demoLoading} />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── KINETIC INFINITE MARQUEE ──────────────────────────────────── */}
-      <div className="relative z-10 -mx-2 -rotate-1 overflow-hidden border-y border-[#0B0B0D]/20 bg-[#CCFF00] py-3.5 text-[#0B0B0D] shadow-xl">
-        <div className="sr-marquee-track items-center gap-8 font-display text-sm font-extrabold uppercase tracking-wider sm:text-base">
+      {/* ── CALM EDITORIAL TICKER ─────────────────────────────────────── */}
+      <div className="overflow-hidden border-y border-white/[0.07] bg-[#121215] py-3 text-zinc-300">
+        <div className="sr-marquee-track items-center gap-8 text-xs font-semibold uppercase tracking-[0.14em]">
           {[...marqueeItems, ...marqueeItems, ...marqueeItems].map((text, idx) => (
             <span key={idx} className="inline-flex items-center gap-6 whitespace-nowrap">
               <span>{text}</span>
-              <span className="h-2 w-2 rounded-full bg-[#FF3B5C]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#FF3B5C]" />
             </span>
           ))}
         </div>
       </div>
 
-      {/* ── INTERACTIVE 30KM RADAR & TELEMETRY SANDBOX ─────────────────── */}
-      <section id="radar-preview" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
-        <div className="grid items-center gap-8 lg:grid-cols-12">
+      {/* ── INTERACTIVE LIVE COMPATIBILITY PREVIEW ───────────────────── */}
+      <section id="radar-preview" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+        <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B5C]">
-              01 // LIVE COSINE ENGINE
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#FF3B5C]">
+              Live Compatibility Preview
             </span>
-            <h2 className="font-display mt-3 text-3xl font-extrabold text-[#F5F5F0] sm:text-4xl">
-              Test how taste vectors drive real dates.
+            <h2 className="font-display mt-2.5 text-3xl font-extrabold text-[#F5F5F0] sm:text-4xl">
+              See how taste vectors shape local dates.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-              Slide any preference on the telemetry card. Sync percentages, radar geometry,
-              shared traits, and the midpoint café perk respond immediately using mean-centred
-              cosine scoring.
+              Move any preference slider to watch sync percentage, radar overlap, personality tags,
+              and midpoint café perks update live.
             </p>
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-white/[0.08] bg-[#141417] p-5 shadow-2xl sm:p-6">
+            <div className="rounded-2xl border border-white/[0.07] bg-[#121215] p-6 shadow-xl">
+              {/* Partner header row */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF3B5C] to-[#FF8A3D] font-bold text-white">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF3B5C] to-[#FF8A3D] font-bold text-white">
                     AN
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-display text-lg font-bold text-[#F5F5F0]">
-                        Ananya, 26
+                        Ananya, <span className="font-mono">26</span>
                       </span>
-                      <span className="rounded-full border border-white/10 bg-[#0B0B0D] px-2.5 py-0.5 font-mono text-[10px] text-zinc-300">
-                        7.1 KM AWAY
+                      <span className="rounded-full border border-white/[0.08] bg-[#0B0B0D] px-2.5 py-0.5 font-mono text-[11px] text-zinc-300">
+                        7.1 km
                       </span>
                     </div>
                     <div className="text-xs text-zinc-400">UX Researcher · Phase 7, Mohali</div>
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-[#CCFF00]/30 bg-[#CCFF00]/10 px-4 py-2 text-right">
-                  <div className="font-mono text-xl font-bold leading-none text-[#CCFF00]">
-                    <AnimatedNumber value={live.overall} suffix="% SYNC" />
+                <div className="rounded-xl border border-[#CCFF00]/25 bg-[#CCFF00]/10 px-3.5 py-2 text-right">
+                  <div className="font-mono text-lg font-bold leading-none text-[#CCFF00]">
+                    <AnimatedNumber value={live.overall} suffix="% Sync" />
                   </div>
                 </div>
               </div>
 
-              <div className="mt-5 grid items-center gap-5 sm:grid-cols-12">
-                <div className="flex justify-center rounded-2xl border border-white/[0.06] bg-[#0B0B0D] p-3 sm:col-span-4">
+              {/* Radar + 3 interactive sliders */}
+              <div className="mt-5 grid items-center gap-6 sm:grid-cols-12">
+                <div className="flex justify-center rounded-xl border border-white/[0.06] bg-[#0B0B0D] p-4 sm:col-span-4">
                   <DarkMiniRadar social={social} food={food} budget={6} travel={live.advAxis} />
                 </div>
 
-                <div className="space-y-3.5 sm:col-span-8">
-                  <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#FF3B5C]">
-                    <SlidersHorizontal className="h-3.5 w-3.5" />
-                    Interactive Telemetry Preview
+                <div className="space-y-4 sm:col-span-8">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-400">
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-[#FF3B5C]" />
+                    <span>Adjust preferences</span>
                   </div>
 
                   {[
@@ -484,31 +474,33 @@ export default function LandingView({ onStartOnboarding, onDemoLogin, demoLoadin
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-1.5">
+              {/* Dynamic trait tags */}
+              <div className="mt-5 flex flex-wrap gap-2">
                 {live.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-full border border-white/[0.1] bg-[#0B0B0D] px-3 py-1 font-mono text-[11px] font-medium text-[#F5F5F0]"
+                    className="rounded-full border border-white/[0.08] bg-[#0B0B0D] px-3 py-1 text-xs font-medium text-zinc-300"
                   >
                     {tag}
                   </span>
                 ))}
               </div>
 
+              {/* Midpoint partner perk preview */}
               <div
                 id="perks-preview"
-                className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F5F5F0] px-4 py-3 text-[#0B0B0D]"
+                className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F5F5F0] px-4 py-3 text-[#0B0B0D]"
               >
                 <div className="flex items-center gap-2.5">
-                  <TicketPercent className="h-4 w-4 text-[#FF3B5C]" />
+                  <TicketPercent className="h-4 w-4 shrink-0 text-[#FF3B5C]" />
                   <div>
-                    <div className="text-xs font-extrabold">
-                      {live.perk.spot} · <span className="font-mono">{live.perk.dist}</span>
+                    <div className="text-xs font-bold">
+                      {live.perk.spot} · <span className="font-mono font-semibold">{live.perk.dist}</span>
                     </div>
-                    <div className="text-[11px] font-medium text-zinc-700">{live.perk.offer}</div>
+                    <div className="text-xs text-zinc-700">{live.perk.offer}</div>
                   </div>
                 </div>
-                <span className="rounded-lg bg-[#0B0B0D] px-2.5 py-1 font-mono text-[11px] font-bold text-[#CCFF00]">
+                <span className="rounded-lg bg-[#0B0B0D] px-2.5 py-1 font-mono text-xs font-bold text-[#CCFF00]">
                   {live.perk.code}
                 </span>
               </div>
@@ -518,7 +510,21 @@ export default function LandingView({ onStartOnboarding, onDemoLogin, demoLoadin
       </section>
 
       {/* ── HOW IT WORKS ──────────────────────────────────────────────── */}
-      <section id="how-it-works" className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
+      <section id="how-it-works" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#FF3B5C]">
+              How KismatLab Works
+            </span>
+            <h2 className="font-display mt-2 text-3xl font-extrabold text-[#F5F5F0]">
+              Three steps from vector sync to a booked table.
+            </h2>
+          </div>
+          <p className="max-w-sm text-sm text-zinc-400">
+            Designed around meaningful local discovery instead of endless swiping.
+          </p>
+        </div>
+
         <div className="grid gap-5 md:grid-cols-3">
           {[
             {
@@ -526,44 +532,54 @@ export default function LandingView({ onStartOnboarding, onDemoLogin, demoLoadin
               icon: Compass,
               accent: 'text-[#FF3B5C]',
               title: '15-Vector Telemetry',
-              desc: 'Calibrate Social Energy, Food, Budget, and Adventure sliders. Neon PostgreSQL filters strictly within 30–40 km.',
+              desc: 'Calibrate Social Energy, Food, Budget, and Adventure sliders. Filtered strictly within 30–40 km and ±2 years.',
             },
             {
               num: '02',
               icon: Waypoints,
               accent: 'text-[#CCFF00]',
               title: 'Red-String Constellation',
-              desc: 'Predict 5 real traits from your match’s taste vector to draw the glowing SVG constellation and unlock live chat.',
+              desc: 'Predict 5 real traits from your match’s taste vector to connect the constellation and unlock your shared workspace.',
             },
             {
               num: '03',
               icon: TicketPercent,
               accent: 'text-[#10B981]',
-              title: 'Midpoint Boarding Passes',
+              title: 'Midpoint Date Passes',
               desc: 'Propose midpoint partner cafés, blend balanced 48-hour weekends, and unlock scannable SYNC-XXXX QR passes.',
             },
           ].map((card, idx) => (
             <motion.div
               key={card.num}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.45, delay: idx * 0.08, ease: EASE }}
-              whileHover={{ y: -4 }}
-              className="rounded-3xl border border-white/[0.08] bg-[#141417] p-6 transition hover:border-white/20"
+              whileHover={{ y: -3 }}
+              className="rounded-2xl border border-white/[0.07] bg-[#121215] p-6 transition hover:border-white/20"
             >
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs font-bold text-zinc-500">{card.num}</span>
                 <card.icon className={`h-5 w-5 ${card.accent}`} />
               </div>
-              <h3 className="font-display mt-5 text-xl font-bold text-[#F5F5F0]">
-                {card.title}
-              </h3>
+              <h3 className="font-display mt-5 text-xl font-bold text-[#F5F5F0]">{card.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-zinc-400">{card.desc}</p>
             </motion.div>
           ))}
         </div>
       </section>
+
+      {/* ── MINIMAL FOOTER ────────────────────────────────────────────── */}
+      <footer className="border-t border-white/[0.06] py-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="font-display text-lg font-extrabold tracking-[-0.04em] text-[#F5F5F0]">
+            kismatlab<span className="text-[#FF3B5C]">.</span>
+          </div>
+          <p className="text-xs text-zinc-500">
+            Hyper-local compatibility · Powered by Neon PostgreSQL &amp; earthdistance
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }

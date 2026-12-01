@@ -154,16 +154,16 @@ export default function App() {
         />
 
         {bannerError && (
-          <div className="mx-auto mt-4 max-w-4xl px-4">
-            <div className="rounded-2xl border border-[#FF3B5C]/40 bg-[#FF3B5C]/10 px-4 py-2.5 text-xs font-medium text-[#FF6B84]">
+          <div className="mx-auto mt-4 max-w-6xl px-4 sm:px-6">
+            <div className="rounded-xl border border-[#FF3B5C]/40 bg-[#FF3B5C]/10 px-4 py-2.5 text-xs font-medium text-[#FF6B84]">
               {bannerError}
             </div>
           </div>
         )}
 
         {restoring ? (
-          <div className="flex min-h-[60vh] items-center justify-center font-mono text-xs text-zinc-500">
-            RESTORING SESSION…
+          <div className="flex min-h-[60vh] items-center justify-center text-xs text-zinc-500">
+            Restoring session…
           </div>
         ) : (
           <main className="pb-12">

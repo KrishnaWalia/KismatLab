@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { getSocket } from '../lib/socket.js';
-import { avatarTone, formatInr, formatTime, initialsOf } from '../lib/avatar.js';
+import { formatInr, formatTime } from '../lib/avatar.js';
 import MagneticButton from './MagneticButton.jsx';
 
 const ICEBREAKERS = [
@@ -269,30 +269,17 @@ export default function ChatPanel({
   const partnerName = partner?.name || 'Match';
 
   return (
-    <div className="flex h-[680px] flex-col overflow-hidden rounded-3xl border border-white/[0.08] bg-[#141417] shadow-2xl">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0B0B0D]/80 px-4 py-3.5 sm:px-5">
-        <div className="flex items-center gap-3">
-          <div
-            className={`flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br text-xs font-extrabold text-white ${avatarTone(
-              partnerName,
-            )}`}
-          >
-            {initialsOf(partnerName)}
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="font-display text-base font-extrabold text-[#F5F5F0]">
-                {partnerName}
-              </h3>
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#CCFF00]/30 bg-[#CCFF00]/10 px-2 py-0.5 font-mono text-[9.5px] font-bold text-[#CCFF00]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#CCFF00]" />
-                {connected ? 'LIVE SOCKET' : 'LIVE SYNC'}
-              </span>
-            </div>
-            <p className="font-mono text-[10px] text-zinc-400">
-              {partner?.city || 'Tricity'} · PERSISTED IN POSTGRESQL
-            </p>
-          </div>
+    <div className="flex h-[680px] flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-[#121215]">
+      {/* Clean Chat Header */}
+      <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-3.5">
+        <div className="flex items-center gap-2.5">
+          <h2 className="font-display text-sm font-bold text-[#F5F5F0]">
+            Chat with {partnerName}
+          </h2>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#0B0B0D] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#CCFF00]" />
+            {connected ? 'Live' : 'Auto-sync'}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -300,41 +287,41 @@ export default function ChatPanel({
             type="button"
             onClick={handleSimulateReply}
             disabled={simulating}
-            title="Simulate a persona-grounded reply for single-device demos"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#141417] px-3 py-2 font-mono text-[10px] font-bold text-zinc-300 transition hover:border-white/25 disabled:opacity-60"
+            title="Simulate a reply from your match for testing"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#0B0B0D] px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/25 hover:text-white disabled:opacity-60"
           >
             <Bot className="h-3.5 w-3.5 text-[#CCFF00]" />
-            <span className="hidden sm:inline">{simulating ? 'TYPING…' : 'SIMULATE REPLY'}</span>
+            <span>{simulating ? 'Typing…' : 'Simulate Reply'}</span>
           </button>
 
-          <MagneticButton
+          <button
             type="button"
             onClick={() => onOpenPlanner('deals')}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF3B5C] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-[#FF3B5C]/25 transition hover:bg-[#ff264b]"
+            title="Plan a Date"
+            className="inline-flex items-center gap-1 rounded-full bg-[#FF3B5C] px-3 py-1.5 text-xs font-bold text-white sm:hidden"
           >
             <CalendarPlus className="h-3.5 w-3.5" />
-            Plan a Date / Trip
-          </MagneticButton>
+            Plan
+          </button>
         </div>
       </div>
 
+      {/* Calm Solid Message Surface */}
       <div
         ref={listRef}
-        className="bg-telemetry-grid scrollbar-thin flex-1 space-y-3.5 overflow-y-auto bg-[#0B0B0D]/75 p-4 sm:p-5"
+        className="scrollbar-thin flex-1 space-y-3.5 overflow-y-auto bg-[#0D0D10] p-5"
       >
         {loading ? (
-          <div className="py-12 text-center font-mono text-xs text-zinc-500">
-            HYDRATING CHAT STREAM…
-          </div>
+          <div className="py-12 text-center text-xs text-zinc-500">Loading conversation…</div>
         ) : messages.length === 0 ? (
-          <div className="mx-auto max-w-sm rounded-3xl border border-white/[0.08] bg-[#141417] p-5 text-center text-xs text-zinc-400">
+          <div className="mx-auto my-6 max-w-sm rounded-2xl border border-white/[0.07] bg-[#121215] p-5 text-center text-xs text-zinc-400">
             <Sparkles className="mx-auto h-5 w-5 text-[#CCFF00]" />
-            <p className="mt-2 font-bold text-[#F5F5F0]">
-              Constellation unlocked with {partnerName}.
+            <p className="mt-2 font-semibold text-[#F5F5F0]">
+              Constellation unlocked with {partnerName}
             </p>
-            <p className="mt-1">
-              Tap an icebreaker below or launch <strong>Plan a Date / Trip</strong> for midpoint
-              boarding passes.
+            <p className="mt-1 leading-relaxed">
+              Pick an icebreaker below or choose <strong>Midpoint Deals</strong> above to send a
+              perforated café invite.
             </p>
           </div>
         ) : (
@@ -355,44 +342,44 @@ export default function ChatPanel({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}
                   >
-                    <div className="sr-holo-border w-full max-w-sm rounded-[22px] p-[1.5px] shadow-2xl">
-                      <div className="overflow-hidden rounded-[20px] bg-[#F5F5F0] text-[#0B0B0D]">
-                        <div className="flex items-center justify-between bg-[#0B0B0D] px-4 py-2.5 text-[10px] font-bold">
-                          <span className="inline-flex items-center gap-1.5 font-mono text-[#CCFF00]">
+                    <div className="sr-holo-border w-full max-w-sm rounded-2xl p-[1.5px] shadow-xl">
+                      <div className="overflow-hidden rounded-[15px] bg-[#F5F5F0] text-[#0B0B0D]">
+                        <div className="flex items-center justify-between bg-[#0B0B0D] px-4 py-2.5 text-[11px] font-semibold">
+                          <span className="inline-flex items-center gap-1.5 text-[#CCFF00]">
                             <TicketPercent className="h-3.5 w-3.5" />
-                            CONFIRMED DATE PASS
+                            Confirmed Date Pass
                           </span>
-                          <span className="font-mono text-zinc-400">
+                          <span className="font-mono text-[10px] text-zinc-400">
                             {formatTime(msg.createdAt)}
                           </span>
                         </div>
 
                         <div className="p-4">
-                          <div className="font-display text-lg font-extrabold">{rest.name}</div>
-                          <div className="mt-0.5 flex items-center gap-1 font-mono text-[10px] text-zinc-600">
+                          <div className="font-display text-base font-extrabold">{rest.name}</div>
+                          <div className="mt-0.5 flex items-center gap-1 text-xs text-zinc-600">
                             <MapPin className="h-3 w-3 text-[#FF3B5C]" />
                             {rest.area} · {meta.scheduledTime}
                           </div>
 
-                          <div className="mt-2.5 inline-flex rounded-lg bg-[#0B0B0D] px-2.5 py-1 font-mono text-[10px] font-bold text-[#CCFF00]">
+                          <div className="mt-2.5 inline-flex rounded-md bg-[#0B0B0D] px-2.5 py-1 text-[11px] font-bold text-[#CCFF00]">
                             {meta.perk}
                           </div>
 
-                          <div className="mt-3.5 flex items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white p-2.5">
+                          <div className="mt-3.5 flex items-center justify-between gap-3 rounded-xl border border-black/10 bg-white p-2.5">
                             <div>
-                              <div className="font-mono text-[9px] font-bold uppercase text-zinc-500">
-                                VOUCHER ID
+                              <div className="text-[10px] font-semibold uppercase text-zinc-500">
+                                Voucher Code
                               </div>
-                              <div className="font-mono text-base font-extrabold text-[#0B0B0D]">
+                              <div className="font-mono text-sm font-extrabold text-[#0B0B0D]">
                                 {pass.voucherCode}
                               </div>
                               <button
                                 type="button"
                                 onClick={() => onViewQrPass(pass)}
-                                className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#FF3B5C] hover:underline"
+                                className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#FF3B5C] hover:underline"
                               >
                                 <QrCode className="h-3.5 w-3.5" />
-                                OPEN FULL PASS
+                                View Full QR Pass
                               </button>
                             </div>
                             <QrThumb payload={pass.qrPayload} />
@@ -411,25 +398,27 @@ export default function ChatPanel({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}
                 >
-                  <div className="w-full max-w-sm overflow-hidden rounded-3xl border border-[#FF3B5C]/40 bg-[#141417] shadow-xl">
-                    <div className="flex items-center justify-between bg-[#FF3B5C] px-4 py-2.5 font-mono text-[10px] font-bold text-white">
+                  <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-[#FF3B5C]/35 bg-[#121215] shadow-lg">
+                    <div className="flex items-center justify-between bg-[#FF3B5C] px-4 py-2 text-[11px] font-bold text-white">
                       <span className="inline-flex items-center gap-1.5">
                         <TicketPercent className="h-3.5 w-3.5" />
-                        DATE INVITE TICKET
+                        Date Invite
                       </span>
-                      <span>{formatTime(msg.createdAt)}</span>
+                      <span className="font-mono text-[10px] opacity-90">
+                        {formatTime(msg.createdAt)}
+                      </span>
                     </div>
 
                     <div className="p-4">
                       <div className="font-display text-base font-extrabold text-[#F5F5F0]">
                         {rest.name}
                       </div>
-                      <div className="mt-0.5 flex items-center gap-1 font-mono text-[10px] text-zinc-400">
+                      <div className="mt-0.5 flex items-center gap-1 text-xs text-zinc-400">
                         <MapPin className="h-3 w-3 text-[#FF3B5C]" />
                         {rest.area} · {meta.scheduledTime}
                       </div>
 
-                      <div className="mt-2.5 inline-flex rounded-lg border border-[#CCFF00]/30 bg-[#CCFF00]/10 px-2.5 py-1 font-mono text-[10px] font-bold text-[#CCFF00]">
+                      <div className="mt-2.5 inline-flex rounded-md border border-[#CCFF00]/25 bg-[#CCFF00]/10 px-2.5 py-1 text-[11px] font-semibold text-[#CCFF00]">
                         {meta.perk}
                       </div>
 
@@ -437,7 +426,7 @@ export default function ChatPanel({
                         type="button"
                         disabled={acceptingId === msg.id}
                         onClick={() => handleAcceptDateCard(msg.id)}
-                        className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#F5F5F0] px-4 py-2.5 text-xs font-extrabold text-[#0B0B0D] transition hover:bg-[#CCFF00] disabled:opacity-60"
+                        className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#F5F5F0] px-4 py-2.5 text-xs font-bold text-[#0B0B0D] transition hover:bg-[#CCFF00] disabled:opacity-60"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5 text-[#FF3B5C]" />
                         {acceptingId === msg.id
@@ -464,13 +453,15 @@ export default function ChatPanel({
                   animate={{ opacity: 1, y: 0 }}
                   className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}
                 >
-                  <div className="w-full max-w-md overflow-hidden rounded-3xl border border-white/[0.12] bg-[#141417] shadow-xl">
-                    <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#1C1C22] px-4 py-2.5 font-mono text-[10px] font-bold text-[#CCFF00]">
+                  <div className="w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.1] bg-[#121215] shadow-lg">
+                    <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#18181D] px-4 py-2.5 text-[11px] font-semibold text-[#CCFF00]">
                       <span className="inline-flex items-center gap-1.5">
                         <PlaneTakeoff className="h-3.5 w-3.5" />
-                        {isWeekend ? '48H WEEKEND BLENDER' : `DREAM TRIP // ${dest?.name || ''}`}
+                        {isWeekend ? '48h Weekend Plan' : `Dream Trip · ${dest?.name || ''}`}
                       </span>
-                      <span className="text-zinc-400">{formatTime(msg.createdAt)}</span>
+                      <span className="font-mono text-[10px] text-zinc-400">
+                        {formatTime(msg.createdAt)}
+                      </span>
                     </div>
 
                     <div className="p-4 text-xs">
@@ -479,7 +470,7 @@ export default function ChatPanel({
                           {meta.schedule.map((s, idx) => (
                             <div
                               key={idx}
-                              className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.05] bg-[#0B0B0D] px-3 py-2"
+                              className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#0B0B0D] px-3 py-2"
                             >
                               <span className="font-mono text-[10px] font-bold uppercase text-[#FF3B5C]">
                                 {s.day.slice(0, 3)} {s.slot}
@@ -495,7 +486,7 @@ export default function ChatPanel({
                               {dest.name}, {dest.region}
                             </span>
                             <span className="font-mono text-xs font-bold text-[#CCFF00]">
-                              {formatInr(dest.budget?.perPerson)}/PP
+                              {formatInr(dest.budget?.perPerson)}/pp
                             </span>
                           </div>
                           <p className="mt-1 text-zinc-400">{dest.tagline}</p>
@@ -525,15 +516,15 @@ export default function ChatPanel({
                 className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${
+                  className={`max-w-[78%] rounded-2xl px-4 py-2.5 text-sm ${
                     isMine
                       ? 'rounded-br-sm bg-[#FF3B5C] font-medium text-white'
-                      : 'rounded-bl-sm border border-white/[0.08] bg-[#1B1B20] text-[#F5F5F0]'
+                      : 'rounded-bl-sm border border-white/[0.08] bg-[#18181D] text-[#F5F5F0]'
                   }`}
                 >
                   <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
                   <div
-                    className={`mt-1 text-right font-mono text-[9.5px] ${
+                    className={`mt-1 text-right font-mono text-[10px] ${
                       isMine ? 'text-white/75' : 'text-zinc-500'
                     }`}
                   >
@@ -547,7 +538,7 @@ export default function ChatPanel({
 
         {partnerTyping && (
           <div className="flex justify-start">
-            <div className="inline-flex items-center gap-1 rounded-2xl rounded-bl-sm border border-white/[0.08] bg-[#1B1B20] px-3.5 py-2.5">
+            <div className="inline-flex items-center gap-1 rounded-2xl rounded-bl-sm border border-white/[0.08] bg-[#18181D] px-3.5 py-2.5">
               <span className="typing-dot h-1.5 w-1.5 rounded-full bg-[#CCFF00]" />
               <span
                 className="typing-dot h-1.5 w-1.5 rounded-full bg-[#CCFF00]"
@@ -563,13 +554,13 @@ export default function ChatPanel({
       </div>
 
       {!loading && messages.length <= 3 && (
-        <div className="scrollbar-thin flex gap-1.5 overflow-x-auto border-t border-white/[0.06] bg-[#141417] px-3 py-2">
+        <div className="scrollbar-thin flex gap-1.5 overflow-x-auto border-t border-white/[0.06] bg-[#121215] px-4 py-2.5">
           {ICEBREAKERS.map((prompt) => (
             <button
               key={prompt}
               type="button"
               onClick={() => sendText(prompt).catch((err) => setError(err.message))}
-              className="shrink-0 rounded-full border border-white/[0.1] bg-[#0B0B0D] px-3 py-1 text-[11px] font-medium text-zinc-300 transition hover:border-[#CCFF00]/50 hover:text-[#CCFF00]"
+              className="shrink-0 rounded-full border border-white/[0.08] bg-[#0B0B0D] px-3 py-1 text-xs text-zinc-300 transition hover:border-[#CCFF00]/50 hover:text-[#CCFF00]"
             >
               {prompt}
             </button>
@@ -585,19 +576,19 @@ export default function ChatPanel({
 
       <form
         onSubmit={handleSendText}
-        className="flex items-center gap-2 border-t border-white/[0.08] bg-[#141417] p-3 sm:px-4"
+        className="flex items-center gap-2 border-t border-white/[0.07] bg-[#121215] p-3 sm:px-4"
       >
         <input
           type="text"
           value={draft}
           onChange={(e) => handleDraftChange(e.target.value)}
           placeholder={`Message ${partnerName}…`}
-          className="flex-1 rounded-full border border-white/[0.1] bg-[#0B0B0D] px-4 py-2.5 text-sm text-[#F5F5F0] outline-none transition focus:border-[#FF3B5C]"
+          className="flex-1 rounded-xl border border-white/[0.08] bg-[#0B0B0D] px-4 py-2.5 text-sm text-[#F5F5F0] outline-none transition focus:border-[#FF3B5C]"
         />
         <MagneticButton
           type="submit"
           disabled={!draft.trim()}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F0] px-5 py-2.5 text-xs font-extrabold text-[#0B0B0D] transition hover:bg-[#CCFF00] disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5F5F0] px-5 py-2.5 text-xs font-extrabold text-[#0B0B0D] transition hover:bg-[#CCFF00] disabled:opacity-40"
         >
           <span>Send</span>
           <Send className="h-3.5 w-3.5" />

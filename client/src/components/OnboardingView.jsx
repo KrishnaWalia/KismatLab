@@ -212,8 +212,8 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
 
   if (loadingMeta) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-20 text-center font-mono text-xs text-zinc-400">
-        INITIALIZING TELEMETRY DECK…
+      <div className="mx-auto max-w-3xl px-4 py-20 text-center text-xs text-zinc-400">
+        Loading onboarding deck…
       </div>
     );
   }
@@ -221,7 +221,7 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
   if (metaError) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <div className="rounded-3xl border border-[#FF3B5C]/30 bg-[#141417] p-6">
+        <div className="rounded-2xl border border-[#FF3B5C]/30 bg-[#121215] p-6">
           <p className="text-sm font-medium text-[#FF3B5C]">{metaError}</p>
           <button
             type="button"
@@ -236,48 +236,46 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
   }
 
   const calibratedCount = step === 1 ? 0 : Math.max(touched.size, 1);
-  const progressPct = step === 1 ? 12 : Math.round((calibratedCount / 15) * 100);
+  const progressPct = step === 1 ? 15 : Math.round((calibratedCount / 15) * 100);
   const activeQuestions = meta.questions.filter((q) => q.category === activeCat);
   const activeTheme = CATEGORY_COLOR[activeCat] || CATEGORY_COLOR.social;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      {/* Top Progress & Counter */}
-      <div className="rounded-3xl border border-white/[0.08] bg-[#141417] p-5">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+      {/* Top Progress Header */}
+      <div className="rounded-2xl border border-white/[0.07] bg-[#121215] p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <button
               type="button"
               onClick={step === 1 ? onBack : () => setStep(1)}
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400 transition hover:text-[#F5F5F0]"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 transition hover:text-[#F5F5F0]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              {step === 1 ? 'Landing' : 'Step 01 // Coordinates'}
+              {step === 1 ? 'Back' : 'Step 1: Profile'}
             </button>
-            <h1 className="font-display mt-2 text-2xl font-extrabold text-[#F5F5F0] sm:text-3xl">
-              {step === 1 ? 'Identity & Geo-Fence' : 'Lifestyle Telemetry Deck'}
+            <h1 className="font-display mt-1.5 text-2xl font-extrabold text-[#F5F5F0] sm:text-3xl">
+              {step === 1 ? 'Set Up Your Profile' : 'Calibrate Your Taste'}
             </h1>
             {authUser?.email && (
-              <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-[#CCFF00]/30 bg-[#CCFF00]/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#CCFF00]">
-                ACCOUNT // {authUser.email}
-              </div>
+              <p className="mt-1 text-xs text-zinc-400">
+                Signed in as <span className="font-medium text-zinc-200">{authUser.email}</span>
+              </p>
             )}
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="rounded-2xl border border-white/[0.08] bg-[#0B0B0D] px-4 py-2 text-right">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                VECTORS CALIBRATED
-              </div>
-              <div className="font-mono text-base font-bold text-[#CCFF00]">
-                {String(calibratedCount).padStart(2, '0')} / 15
+            <div className="rounded-xl border border-white/[0.08] bg-[#0B0B0D] px-3.5 py-2 text-right">
+              <div className="text-[11px] text-zinc-500">Step {step} of 2</div>
+              <div className="font-mono text-sm font-bold text-[#CCFF00]">
+                {String(calibratedCount).padStart(2, '0')} / 15 traits
               </div>
             </div>
 
             <MagneticButton
               type="button"
               onClick={() => handleAutoCalibrate(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F0] px-4 py-2.5 text-xs font-extrabold text-[#0B0B0D] shadow-lg transition hover:bg-[#CCFF00]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F0] px-4 py-2.5 text-xs font-bold text-[#0B0B0D] transition hover:bg-[#CCFF00]"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#FF3B5C]" />
               Auto-Calibrate Demo
@@ -285,18 +283,17 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
           </div>
         </div>
 
-        {/* Live Glowing Progress Bar */}
-        <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-[#0B0B0D]">
+        <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-[#0B0B0D]">
           <motion.div
             animate={{ width: `${progressPct}%` }}
-            transition={{ duration: 0.4, ease: EASE }}
+            transition={{ duration: 0.35, ease: EASE }}
             className="h-full rounded-full bg-gradient-to-r from-[#FF3B5C] to-[#CCFF00]"
           />
         </div>
       </div>
 
       {error && (
-        <div className="mt-4 rounded-2xl border border-[#FF3B5C]/40 bg-[#FF3B5C]/10 px-4 py-3 text-xs font-medium text-[#FF6B84]">
+        <div className="mt-4 rounded-xl border border-[#FF3B5C]/40 bg-[#FF3B5C]/10 px-4 py-3 text-xs font-medium text-[#FF6B84]">
           {error}
         </div>
       )}
@@ -305,50 +302,47 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
         {step === 1 ? (
           <motion.form
             key="step1"
-            initial={{ opacity: 0, x: -18 }}
+            initial={{ opacity: 0, x: -14 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -18 }}
-            transition={{ duration: 0.28, ease: EASE }}
+            exit={{ opacity: 0, x: -14 }}
+            transition={{ duration: 0.25, ease: EASE }}
             onSubmit={handleNextStep}
-            className="mt-6 max-w-3xl rounded-3xl border border-white/[0.08] bg-[#141417] p-6 sm:p-8"
+            className="mx-auto mt-6 max-w-2xl rounded-2xl border border-white/[0.07] bg-[#121215] p-6 sm:p-8"
           >
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  First Name *
-                </label>
+                <label className="block text-xs font-medium text-zinc-300">First Name *</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Aryan"
-                  className="mt-2 w-full rounded-2xl border border-white/[0.08] bg-[#0B0B0D] px-4 py-3 text-sm text-[#F5F5F0] outline-none transition focus:border-[#FF3B5C]"
+                  className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0B0B0D] px-3.5 py-2.5 text-sm text-[#F5F5F0] outline-none transition focus:border-[#FF3B5C]"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  Age *
-                </label>
+                <label className="block text-xs font-medium text-zinc-300">Age *</label>
                 <input
                   type="number"
                   min={18}
                   max={99}
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-white/[0.08] bg-[#0B0B0D] px-4 py-3 font-mono text-sm text-[#F5F5F0] outline-none transition focus:border-[#FF3B5C]"
+                  className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0B0B0D] px-3.5 py-2.5 font-mono text-sm text-[#F5F5F0] outline-none transition focus:border-[#FF3B5C]"
                 />
-                <div className="mt-2 font-mono text-[10.5px] text-[#CCFF00]">
-                  MATCH WINDOW: {Math.max(18, (Number(age) || 18) - 2)}–{(Number(age) || 18) + 2}{' '}
-                  YRS (±2 STRICT)
+                <div className="mt-1.5 text-[11px] text-zinc-400">
+                  Match window:{' '}
+                  <span className="font-mono text-[#CCFF00]">
+                    {Math.max(18, (Number(age) || 18) - 2)}–{(Number(age) || 18) + 2} yrs
+                  </span>{' '}
+                  (±2 strict)
                 </div>
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  Identity
-                </label>
-                <div className="mt-2 grid grid-cols-3 gap-2">
+                <label className="block text-xs font-medium text-zinc-300">Identity</label>
+                <div className="mt-1.5 grid grid-cols-3 gap-2">
                   {[
                     { id: 'male', label: 'Man' },
                     { id: 'female', label: 'Woman' },
@@ -358,7 +352,7 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
                       key={opt.id}
                       type="button"
                       onClick={() => setGender(opt.id)}
-                      className={`rounded-xl border px-2.5 py-2.5 text-xs font-bold transition ${
+                      className={`rounded-xl border px-2.5 py-2.5 text-xs font-semibold transition ${
                         gender === opt.id
                           ? 'border-[#F5F5F0] bg-[#F5F5F0] text-[#0B0B0D]'
                           : 'border-white/[0.08] bg-[#0B0B0D] text-zinc-400 hover:text-white'
@@ -371,10 +365,8 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  Match Preference
-                </label>
-                <div className="mt-2 grid grid-cols-3 gap-2">
+                <label className="block text-xs font-medium text-zinc-300">Looking For</label>
+                <div className="mt-1.5 grid grid-cols-3 gap-2">
                   {[
                     { id: 'female', label: 'Women' },
                     { id: 'male', label: 'Men' },
@@ -384,7 +376,7 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
                       key={opt.id}
                       type="button"
                       onClick={() => setPreferredGender(opt.id)}
-                      className={`rounded-xl border px-2.5 py-2.5 text-xs font-bold transition ${
+                      className={`rounded-xl border px-2.5 py-2.5 text-xs font-semibold transition ${
                         preferredGender === opt.id
                           ? 'border-[#FF3B5C] bg-[#FF3B5C] text-white'
                           : 'border-white/[0.08] bg-[#0B0B0D] text-zinc-400 hover:text-white'
@@ -397,7 +389,7 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                <label className="block text-xs font-medium text-zinc-300">
                   Occupation (Optional)
                 </label>
                 <input
@@ -405,18 +397,18 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
                   value={occupation}
                   onChange={(e) => setOccupation(e.target.value)}
                   placeholder="e.g. Architect"
-                  className="mt-2 w-full rounded-2xl border border-white/[0.08] bg-[#0B0B0D] px-4 py-3 text-sm text-[#F5F5F0] outline-none transition focus:border-[#FF3B5C]"
+                  className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0B0B0D] px-3.5 py-2.5 text-sm text-[#F5F5F0] outline-none transition focus:border-[#FF3B5C]"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                <label className="block text-xs font-medium text-zinc-300">
                   Tricity Sector / Neighbourhood
                 </label>
                 <select
                   value={neighbourhoodId}
                   onChange={(e) => setNeighbourhoodId(e.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-white/[0.08] bg-[#0B0B0D] px-4 py-3 text-sm text-[#F5F5F0] outline-none transition focus:border-[#FF3B5C]"
+                  className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0B0B0D] px-3.5 py-2.5 text-sm text-[#F5F5F0] outline-none transition focus:border-[#FF3B5C]"
                 >
                   {meta.neighbourhoods.map((n) => (
                     <option key={n.id} value={n.id}>
@@ -425,38 +417,36 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
                   ))}
                 </select>
                 {selectedHood && (
-                  <div className="mt-2 inline-flex items-center gap-1.5 font-mono text-[11px] text-[#CCFF00]">
+                  <div className="mt-1.5 inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
                     <MapPin className="h-3 w-3 text-[#FF3B5C]" />
-                    GPS: {selectedHood.lat.toFixed(4)}°N, {selectedHood.lng.toFixed(4)}°E
+                    {selectedHood.lat.toFixed(4)}°N, {selectedHood.lng.toFixed(4)}°E
                   </div>
                 )}
               </div>
             </div>
 
             <div className="mt-5">
-              <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                Bio Hook (Optional)
-              </label>
+              <label className="block text-xs font-medium text-zinc-300">Short Bio (Optional)</label>
               <input
                 type="text"
                 maxLength={200}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Sunday trail walks, espresso, and spontaneous Kasauli drives."
-                className="mt-2 w-full rounded-2xl border border-white/[0.08] bg-[#0B0B0D] px-4 py-3 text-sm text-[#F5F5F0] outline-none transition focus:border-[#FF3B5C]"
+                className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0B0B0D] px-3.5 py-2.5 text-sm text-[#F5F5F0] outline-none transition focus:border-[#FF3B5C]"
               />
             </div>
 
-            <div className="mt-6 rounded-2xl border border-white/[0.08] bg-[#0B0B0D] p-5">
+            <div className="mt-6 rounded-xl border border-white/[0.07] bg-[#0B0B0D] p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-sm font-bold text-[#F5F5F0]">Hyper-Local Radar Radius</div>
-                  <div className="font-mono text-[11px] text-zinc-400">
-                    PostgreSQL earthdistance strict fence (30–40 KM)
+                  <div className="text-sm font-semibold text-[#F5F5F0]">Default Match Radius</div>
+                  <div className="text-xs text-zinc-400">
+                    Strict PostgreSQL earthdistance filter (30–40 km)
                   </div>
                 </div>
-                <span className="rounded-xl bg-[#CCFF00] px-3 py-1 font-mono text-sm font-bold text-[#0B0B0D]">
-                  {matchRadiusKm} KM
+                <span className="rounded-lg bg-[#CCFF00]/15 px-2.5 py-1 font-mono text-xs font-bold text-[#CCFF00]">
+                  {matchRadiusKm} km
                 </span>
               </div>
               <input
@@ -467,16 +457,16 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
                 value={matchRadiusKm}
                 onChange={(e) => setMatchRadiusKm(Number(e.target.value))}
                 style={{ '--pct': `${((matchRadiusKm - 30) / 10) * 100}%` }}
-                className="sr-range mt-4"
+                className="sr-range mt-3.5"
               />
             </div>
 
             <div className="mt-6 flex justify-end">
               <MagneticButton
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-full bg-[#FF3B5C] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#FF3B5C]/25 transition hover:bg-[#ff264b]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#FF3B5C] px-7 py-3 text-sm font-bold text-white shadow-lg shadow-[#FF3B5C]/20 transition hover:bg-[#ff264b]"
               >
-                Open Telemetry Sliders
+                Continue to Taste Sliders
                 <ArrowRight className="h-4 w-4" />
               </MagneticButton>
             </div>
@@ -484,16 +474,16 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
         ) : (
           <motion.form
             key="step2"
-            initial={{ opacity: 0, x: 18 }}
+            initial={{ opacity: 0, x: 14 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 18 }}
-            transition={{ duration: 0.28, ease: EASE }}
+            exit={{ opacity: 0, x: 14 }}
+            transition={{ duration: 0.25, ease: EASE }}
             onSubmit={handleSubmit}
             className="mt-6 grid items-start gap-6 lg:grid-cols-12"
           >
-            {/* Left: Category Switcher + Sliders */}
-            <div className="space-y-5 lg:col-span-8">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#141417] p-3">
+            {/* Left: Category Switcher + Clean Slider Rows */}
+            <div className="space-y-4 lg:col-span-8">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-[#121215] p-3">
                 <div className="flex flex-wrap gap-1.5">
                   {meta.categories.map((cat) => {
                     const active = activeCat === cat.key;
@@ -502,7 +492,7 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
                         key={cat.key}
                         type="button"
                         onClick={() => setActiveCat(cat.key)}
-                        className={`relative rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                        className={`relative rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                           active ? 'text-[#0B0B0D]' : 'text-zinc-400 hover:text-white'
                         }`}
                       >
@@ -522,53 +512,71 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
                 <button
                   type="button"
                   onClick={handleRandomize}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-[#0B0B0D] px-3 py-2 font-mono text-[11px] font-semibold text-zinc-300 hover:border-white/25"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#0B0B0D] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/25"
                 >
                   <Shuffle className="h-3.5 w-3.5 text-[#CCFF00]" />
-                  RANDOMIZE
+                  Randomize
                 </button>
               </div>
 
-              {/* Active Category Deck */}
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeCat}
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.22, ease: EASE }}
-                  className="rounded-3xl border border-white/[0.08] bg-[#141417] p-5 sm:p-6"
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2, ease: EASE }}
+                  className="rounded-2xl border border-white/[0.07] bg-[#121215] p-5 sm:p-6"
                 >
                   <div className="flex items-center justify-between border-b border-white/[0.06] pb-3.5">
                     <span
-                      className={`inline-flex rounded-full border px-3 py-1 font-mono text-[11px] font-semibold uppercase ${activeTheme.pill}`}
+                      className={`inline-flex rounded-full border px-3 py-0.5 text-xs font-semibold ${activeTheme.pill}`}
                     >
                       {meta.categories.find((c) => c.key === activeCat)?.label}
                     </span>
-                    <span className="font-mono text-[11px] text-zinc-500">
-                      {activeQuestions.length} VECTORS
-                    </span>
+                    <span className="text-xs text-zinc-500">{activeQuestions.length} sliders</span>
                   </div>
 
-                  <div className="mt-5 space-y-6">
+                  <div className="divide-y divide-white/[0.06]">
                     {activeQuestions.map((q) => {
                       const val = tasteVector[q.id];
                       const pct = ((val - 1) / 9) * 100;
                       const morphLabel = morphTraitLabel(q, val);
 
                       return (
-                        <div
-                          key={q.id}
-                          className="rounded-2xl border border-white/[0.05] bg-[#0B0B0D]/80 p-4"
-                        >
-                          <div className="mb-2.5 flex items-center justify-between gap-2 text-xs font-medium">
-                            <span className={val <= 4 ? 'font-bold text-[#FF3B5C]' : 'text-zinc-400'}>
+                        <div key={q.id} className="py-5 first:pt-4 last:pb-1">
+                          <div className="mb-2.5 flex items-center justify-between gap-3 text-xs">
+                            <span
+                              className={
+                                val <= 4 ? 'font-semibold text-[#FF3B5C]' : 'text-zinc-400'
+                              }
+                            >
                               {q.left}
                             </span>
-                            <span className="rounded-lg border border-white/[0.1] bg-[#141417] px-2.5 py-0.5 font-mono text-xs font-bold text-[#CCFF00]">
-                              {String(val).padStart(2, '0')} / 10
-                            </span>
-                            <span className={val >= 7 ? 'font-bold text-[#CCFF00]' : 'text-zinc-400'}>
+
+                            <div className="flex shrink-0 items-center gap-2">
+                              <AnimatePresence mode="wait">
+                                <motion.span
+                                  key={morphLabel}
+                                  initial={{ opacity: 0, y: 3 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  exit={{ opacity: 0, y: -3 }}
+                                  transition={{ duration: 0.14 }}
+                                  className="hidden rounded-full border border-white/[0.08] bg-[#0B0B0D] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300 sm:inline-block"
+                                >
+                                  {morphLabel}
+                                </motion.span>
+                              </AnimatePresence>
+                              <span className="rounded-md bg-[#0B0B0D] px-2 py-0.5 font-mono text-xs font-bold text-[#CCFF00]">
+                                {String(val).padStart(2, '0')}/10
+                              </span>
+                            </div>
+
+                            <span
+                              className={
+                                val >= 7 ? 'font-semibold text-[#CCFF00]' : 'text-zinc-400'
+                              }
+                            >
                               {q.right}
                             </span>
                           </div>
@@ -585,25 +593,6 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
                             }}
                             className="sr-range"
                           />
-
-                          {/* Morphing personality badge */}
-                          <div className="mt-3 flex items-center justify-between">
-                            <span className="font-mono text-[10px] text-zinc-500">
-                              VECTOR #{String(q.id + 1).padStart(2, '0')}
-                            </span>
-                            <AnimatePresence mode="wait">
-                              <motion.span
-                                key={morphLabel}
-                                initial={{ opacity: 0, y: 4 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -4 }}
-                                transition={{ duration: 0.16 }}
-                                className="rounded-full border border-white/[0.1] bg-[#141417] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#F5F5F0]"
-                              >
-                                {morphLabel}
-                              </motion.span>
-                            </AnimatePresence>
-                          </div>
                         </div>
                       );
                     })}
@@ -611,13 +600,12 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
                 </motion.div>
               </AnimatePresence>
 
-              {/* Category quick next + Submit */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="rounded-full border border-white/[0.12] bg-[#141417] px-5 py-3 text-xs font-bold text-zinc-300 hover:border-white/25"
+                    className="rounded-full border border-white/[0.1] bg-[#121215] px-5 py-2.5 text-xs font-semibold text-zinc-300 hover:border-white/25"
                   >
                     Back
                   </button>
@@ -629,7 +617,7 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
                         const next = order[(order.indexOf(activeCat) + 1) % order.length];
                         setActiveCat(next);
                       }}
-                      className="rounded-full border border-white/[0.12] bg-[#141417] px-4 py-3 font-mono text-xs font-bold text-[#F5F5F0] hover:border-[#CCFF00]/50"
+                      className="rounded-full border border-white/[0.1] bg-[#121215] px-4 py-2.5 text-xs font-semibold text-[#F5F5F0] hover:border-white/25"
                     >
                       Next Category →
                     </button>
@@ -639,44 +627,43 @@ export default function OnboardingView({ authUser, onComplete, onBack }) {
                 <MagneticButton
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#FF3B5C] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#FF3B5C]/25 transition hover:bg-[#ff264b] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#FF3B5C] px-7 py-3 text-sm font-bold text-white shadow-lg shadow-[#FF3B5C]/20 transition hover:bg-[#ff264b] disabled:opacity-60"
                 >
                   <Check className="h-4 w-4" />
-                  {submitting ? 'Computing Cosine Sync…' : 'Lock Telemetry & Match'}
+                  {submitting ? 'Saving Profile…' : 'Save & Find Matches'}
                 </MagneticButton>
               </div>
             </div>
 
-            {/* Right: Sticky Live Persona Telemetry */}
+            {/* Right: Sticky Live Persona Summary */}
             {livePersona && (
               <aside className="lg:sticky lg:top-20 lg:col-span-4">
-                <div className="rounded-3xl border border-white/[0.08] bg-[#141417] p-5 shadow-2xl">
+                <div className="rounded-2xl border border-white/[0.07] bg-[#121215] p-5">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#CCFF00]">
-                      LIVE TELEMETRY PROFILE
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#CCFF00]">
+                      Live Profile Preview
                     </span>
                     <Sparkles className="h-4 w-4 text-[#FF3B5C]" />
                   </div>
 
-                  <h3 className="font-display mt-2 text-2xl font-extrabold text-[#F5F5F0]">
+                  <h3 className="font-display mt-2 text-xl font-extrabold text-[#F5F5F0]">
                     {livePersona.archetype}
                   </h3>
-                  <p className="mt-0.5 font-mono text-[11px] text-zinc-400">
-                    {name} · {selectedHood?.label} · {matchRadiusKm}KM
+                  <p className="mt-0.5 text-xs text-zinc-400">
+                    {name || 'You'} · {selectedHood?.label} ·{' '}
+                    <span className="font-mono">{matchRadiusKm} km</span>
                   </p>
 
-                  <div className="my-4 rounded-2xl border border-white/[0.06] bg-[#0B0B0D] p-3">
+                  <div className="my-4 rounded-xl border border-white/[0.06] bg-[#0B0B0D] p-3">
                     <PersonaRadar scores={livePersona.scores} />
                   </div>
 
-                  <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-                    DOMINANT TAGS
-                  </div>
+                  <div className="text-xs font-medium text-zinc-400">Top traits</div>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {livePersona.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-full border border-white/[0.1] bg-[#0B0B0D] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#F5F5F0]"
+                        className="rounded-full border border-white/[0.08] bg-[#0B0B0D] px-2.5 py-1 text-xs font-medium text-zinc-200"
                       >
                         {tag}
                       </span>
