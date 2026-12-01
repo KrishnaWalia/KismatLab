@@ -1,0 +1,77 @@
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
+async function request(path, options = {}) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
+    ...options,
+    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+  });
+
+  const text = await res.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = { error: text };
+  }
+
+  if (!res.ok) {
+    if (res.status >= 500 && (!text || text.trim().startsWith('<'))) {
+      throw new Error(
+        'Backend API server is not reachable on port 4000. Ensure `npm run dev` is running.',
+      );
+    }
+    throw new Error(data?.error || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
+export const api = {
+  getHealth: () => request('/api/health'),
+  getMeta: () => request('/api/users/meta'),
+  demoLogin: () => request('/api/users/demo-login', { method: 'POST' }),
+  onboardUser: (payload) => request('/api/users/onboard', { method: 'POST', body: payload }),
+  getUser: (id) => request(`/api/users/${id}`),
+  updateUser: (id, patch) => request(`/api/users/${id}`, { method: 'PATCH', body: patch }),
+
+  getMatches: (userId, radius) => {
+    const q = radius !== undefined ? `?radius=${encodeURIComponent(radius)}` : '';
+    return request(`/api/matches/${userId}${q}`);
+  },
+  getQuiz: (matchId, viewerId) =>
+    request(`/api/matches/${matchId}/quiz?viewer=${encodeURIComponent(viewerId)}`),
+  answerQuiz: (matchId, viewerId, questionId, choice) =>
+    request(`/api/matches/${matchId}/quiz/answer`, {
+      method: 'POST',
+      body: { viewerId, questionId, choice },
+    }),
+  unlockMatch: (matchId, viewerId, answers) =>
+    request(`/api/matches/${matchId}/unlock`, {
+      method: 'POST',
+      body: { viewerId, answers },
+    }),
+
+  getReport: (matchId, viewerId) =>
+    request(`/api/matches/${matchId}/report?viewer=${encodeURIComponent(viewerId)}`),
+  getMessages: (matchId) => request(`/api/matches/${matchId}/messages`),
+  simulateReply: (matchId, viewerId) =>
+    request(`/api/matches/${matchId}/simulate-reply`, {
+      method: 'POST',
+      body: { viewerId },
+    }),
+
+  getMidpointRestaurants: (matchId, viewerId, radius = 10) =>
+    request(
+      `/api/restaurants/midpoint?matchId=${encodeURIComponent(matchId)}&viewer=${encodeURIComponent(
+        viewerId,
+      )}&radius=${encodeURIComponent(radius)}`,
+    ),
+  createBooking: (payload) => request('/api/bookings', { method: 'POST', body: payload }),
+  getWeekendPlan: (matchId, viewerId) =>
+    request(`/api/plans/${matchId}/weekend?viewer=${encodeURIComponent(viewerId)}`),
+  getTripPlan: (matchId, viewerId) =>
+    request(`/api/plans/${matchId}/trip?viewer=${encodeURIComponent(viewerId)}`),
+};

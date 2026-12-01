@@ -1,0 +1,125 @@
+// Local Tricity activity library for the 48-hour Weekend Blender.
+// energy: 1 (deep recharge) → 10 (full throttle) · cost: 0 free → 3 splurge
+// prettier-ignore
+export const ACTIVITIES = [
+  { id: 'sukhna-sunrise',  name: 'Sunrise walk & chai at Sukhna Lake',          slots: ['morning'],              energy: 3,  cost: 0, kind: 'outdoor' },
+  { id: 'morni-trek',      name: 'Morni Hills sunrise trek (Tikkar Taal loop)',  slots: ['morning'],              energy: 9,  cost: 1, kind: 'active' },
+  { id: 'leisure-cycle',   name: 'Cycling the Leisure Valley green belt',        slots: ['morning', 'afternoon'], energy: 7,  cost: 1, kind: 'active' },
+  { id: 'book-brunch',     name: 'Slow brunch at a book café, phones down',       slots: ['morning'],              energy: 2,  cost: 1, kind: 'chill' },
+  { id: 'farmers-market',  name: 'Organic farmers’ market + cook brunch together', slots: ['morning'],            energy: 4,  cost: 1, kind: 'food' },
+  { id: 'yoga-rose',       name: 'Partner yoga in the Rose Garden',               slots: ['morning'],              energy: 3,  cost: 0, kind: 'chill' },
+  { id: 'rock-garden',     name: 'Wander Nek Chand’s Rock Garden',                slots: ['morning', 'afternoon'], energy: 4,  cost: 0, kind: 'culture' },
+  { id: 'pottery',         name: 'Couples pottery workshop in Sector 10',         slots: ['afternoon'],            energy: 4,  cost: 2, kind: 'culture' },
+  { id: 'museum',          name: 'Government Museum & Art Gallery',               slots: ['afternoon'],            energy: 3,  cost: 0, kind: 'culture' },
+  { id: 'kasauli-drive',   name: 'Day drive up to Kasauli for Monkey Point views', slots: ['afternoon'],           energy: 6,  cost: 2, kind: 'outdoor' },
+  { id: 'timber-trail',    name: 'Timber Trail cable car, Parwanoo',              slots: ['afternoon'],            energy: 7,  cost: 2, kind: 'active' },
+  { id: 'bowling',         name: 'Bowling & arcade face-off at Elante',           slots: ['afternoon', 'evening'], energy: 7,  cost: 2, kind: 'active' },
+  { id: 'climbing',        name: 'Indoor bouldering session in Mohali',           slots: ['afternoon'],            energy: 9,  cost: 2, kind: 'active' },
+  { id: 'picnic-pinjore',  name: 'Lazy picnic at Pinjore Gardens',                slots: ['afternoon'],            energy: 2,  cost: 0, kind: 'chill' },
+  { id: 'spa',             name: 'Couples foot-spa & nap afternoon',              slots: ['afternoon'],            energy: 1,  cost: 3, kind: 'chill' },
+  { id: 'street-crawl',    name: 'Sector 22 street-food crawl',                   slots: ['evening'],              energy: 6,  cost: 1, kind: 'food' },
+  { id: 'rooftop-gig',     name: 'Live acoustic gig at a Mohali rooftop',         slots: ['evening'],              energy: 8,  cost: 2, kind: 'nightlife' },
+  { id: 'karaoke',         name: 'Karaoke night with friends',                    slots: ['evening'],              energy: 9,  cost: 2, kind: 'nightlife' },
+  { id: 'comedy',          name: 'Stand-up comedy show',                          slots: ['evening'],              energy: 6,  cost: 2, kind: 'culture' },
+  { id: 'home-movie',      name: 'Home-cooked dinner + movie night',              slots: ['evening'],              energy: 1,  cost: 0, kind: 'chill' },
+  { id: 'pinjore-lights',  name: 'Evening stroll at illuminated Pinjore Gardens',  slots: ['evening'],             energy: 3,  cost: 0, kind: 'outdoor' },
+  { id: 'fine-dinner',     name: 'Slow tasting-menu dinner',                      slots: ['evening'],              energy: 4,  cost: 3, kind: 'food' },
+  { id: 'night-market',    name: 'Lakeside night market & kulfi',                 slots: ['evening'],              energy: 5,  cost: 1, kind: 'food' },
+];
+
+// 3-day getaways. terrain: 1 mountains → 10 beach · luxury/adventure/offbeat 1–10
+// stay = typical room-night (INR) at mid-luxury; travel = return per person from Chandigarh.
+// prettier-ignore
+export const DESTINATIONS = [
+  { id: 'gokarna', name: 'Gokarna', region: 'Karnataka coast', terrain: 6, luxury: 4, adventure: 6, offbeat: 8, hybrid: true, stay: 3500, travel: 9000, activities: 2500,
+    tagline: 'Cliffside trails that end on empty beaches — a mountain-lover’s beach.',
+    days: [
+      { title: 'Arrive & Om Beach sunset', items: ['Check into a cliff-top cottage', 'Walk the headland to Om Beach', 'Seafood & veg thali at a beach shack'] },
+      { title: 'The Beach Trek', items: ['Sunrise trek: Kudle → Om → Half Moon → Paradise', 'Swim & nap at Paradise Beach', 'Bonfire dinner under the stars'] },
+      { title: 'Temples & slow mornings', items: ['Late breakfast with sea views', 'Mahabaleshwar temple & old town lanes', 'Kayak in the backwaters at golden hour'] },
+    ] },
+  { id: 'varkala', name: 'Varkala', region: 'Kerala', terrain: 7, luxury: 6, adventure: 4, offbeat: 6, hybrid: true, stay: 5000, travel: 11000, activities: 2000,
+    tagline: 'Red laterite cliffs above the Arabian Sea — hills and beach in one frame.',
+    days: [
+      { title: 'Cliff café hopping', items: ['Check into a cliff-edge boutique stay', 'Sunset on North Cliff', 'Kerala-style dinner with live music'] },
+      { title: 'Ocean & Ayurveda', items: ['Morning surf lesson', 'Couples Ayurvedic massage', 'Black Beach walk at dusk'] },
+      { title: 'Backwater calm', items: ['Kappil backwater canoe', 'Lighthouse climb at Anjengo', 'Farewell seafood (or jackfruit) feast'] },
+    ] },
+  { id: 'spiti', name: 'Spiti Valley (Kaza)', region: 'Himachal Pradesh', terrain: 1, luxury: 2, adventure: 10, offbeat: 10, hybrid: false, stay: 2000, travel: 4000, activities: 3000,
+    tagline: 'High-altitude desert, monasteries and star-filled skies.',
+    days: [
+      { title: 'Into the cold desert', items: ['Drive to Kaza via Kunzum views', 'Homestay check-in & butter tea', 'Stargazing session'] },
+      { title: 'Highest villages', items: ['Key Monastery at sunrise', 'Hikkim post office & Komic village', 'Fossil hunt in Langza'] },
+      { title: 'Lakes & rivers', items: ['Chandratal lake day-trip', 'Picnic by the Spiti river', 'Bonfire with local momos'] },
+    ] },
+  { id: 'manali', name: 'Old Manali', region: 'Himachal Pradesh', terrain: 2, luxury: 5, adventure: 7, offbeat: 4, hybrid: false, stay: 3500, travel: 3000, activities: 3500,
+    tagline: 'Apple orchards, cafés and snow-line adventures.',
+    days: [
+      { title: 'Café trail', items: ['Riverside cottage check-in', 'Old Manali café crawl', 'Hadimba temple at dusk'] },
+      { title: 'Solang adrenaline', items: ['Paragliding at Solang Valley', 'Atal Tunnel snow point', 'Trout or rajma-chawal dinner'] },
+      { title: 'Slow day', items: ['Jogini waterfall hike', 'Hot springs at Vashisht', 'Night market shopping'] },
+    ] },
+  { id: 'rishikesh', name: 'Rishikesh', region: 'Uttarakhand', terrain: 3, luxury: 4, adventure: 9, offbeat: 5, hybrid: false, stay: 3000, travel: 2500, activities: 3000,
+    tagline: 'River rafting by day, Ganga aarti by night.',
+    days: [
+      { title: 'Riverside arrival', items: ['Riverside camp check-in', 'Laxman Jhula walk', 'Ganga aarti at Triveni Ghat'] },
+      { title: 'Rapids & cliffs', items: ['16 km white-water rafting', 'Cliff jumping', 'Beach-camp bonfire'] },
+      { title: 'Stillness', items: ['Sunrise yoga by the river', 'Waterfall hike to Neer Garh', 'Café-hopping in Tapovan'] },
+    ] },
+  { id: 'shimla-lux', name: 'Shimla & Mashobra', region: 'Himachal Pradesh', terrain: 2, luxury: 8, adventure: 3, offbeat: 2, hybrid: false, stay: 9000, travel: 2000, activities: 2000,
+    tagline: 'Colonial charm and forest-view luxury stays.',
+    days: [
+      { title: 'Heritage arrival', items: ['Toy train from Kalka', 'Mall Road & Ridge walk', 'Dinner at a heritage hotel'] },
+      { title: 'Forest calm', items: ['Spa morning at a Mashobra resort', 'Cedar forest walk', 'Fireplace dinner'] },
+      { title: 'Viewpoints', items: ['Kufri & Mahasu peak', 'Apple orchard lunch', 'Sunset at Christ Church'] },
+    ] },
+  { id: 'coorg', name: 'Coorg', region: 'Karnataka', terrain: 3, luxury: 6, adventure: 5, offbeat: 6, hybrid: false, stay: 5500, travel: 10000, activities: 2000,
+    tagline: 'Misty coffee estates and waterfalls.',
+    days: [
+      { title: 'Estate stay', items: ['Coffee-estate bungalow check-in', 'Plantation walk & tasting', 'Coorgi dinner'] },
+      { title: 'Falls & peaks', items: ['Abbey Falls', 'Raja’s Seat sunset', 'Night jeep safari'] },
+      { title: 'River & monks', items: ['Dubare river rafting', 'Namdroling golden temple', 'Spice shopping'] },
+    ] },
+  { id: 'north-goa', name: 'North Goa', region: 'Goa', terrain: 10, luxury: 6, adventure: 6, offbeat: 2, hybrid: false, stay: 5000, travel: 9000, activities: 3000,
+    tagline: 'Beach shacks, flea markets and sunsets with music.',
+    days: [
+      { title: 'Shack life', items: ['Villa check-in near Anjuna', 'Vagator sunset', 'Beach-shack dinner'] },
+      { title: 'Sea & markets', items: ['Parasailing at Calangute', 'Saturday night market', 'Live music at a beach club'] },
+      { title: 'Old Goa', items: ['Fontainhas Latin quarter walk', 'Feni-tasting / kokum coolers', 'Chapora fort sunset'] },
+    ] },
+  { id: 'south-goa', name: 'South Goa', region: 'Goa', terrain: 10, luxury: 9, adventure: 3, offbeat: 4, hybrid: false, stay: 12000, travel: 9000, activities: 2500,
+    tagline: 'Quiet coves, luxury resorts and slow sunsets.',
+    days: [
+      { title: 'Resort mode', items: ['Beachfront resort check-in', 'Spa & pool afternoon', 'Candle-lit beach dinner'] },
+      { title: 'Hidden coves', items: ['Butterfly Beach boat trip', 'Palolem kayaking', 'Silent-disco night'] },
+      { title: 'Spice & slow', items: ['Spice plantation brunch', 'Cabo de Rama fort', 'Sunset cruise'] },
+    ] },
+  { id: 'andaman', name: 'Havelock Island', region: 'Andaman', terrain: 9, luxury: 8, adventure: 8, offbeat: 6, hybrid: false, stay: 9000, travel: 18000, activities: 6000,
+    tagline: 'Turquoise water, coral reefs and jungle-fringed beaches.',
+    days: [
+      { title: 'Radhanagar', items: ['Ferry from Port Blair', 'Radhanagar Beach sunset', 'Seafood grill dinner'] },
+      { title: 'Under the sea', items: ['Discover scuba dive at Elephant Beach', 'Mangrove kayak', 'Bioluminescence night paddle'] },
+      { title: 'Slow island', items: ['Kalapathar sunrise', 'Hammock & coconut afternoon', 'Ferry back with sunset'] },
+    ] },
+  { id: 'udaipur', name: 'Udaipur', region: 'Rajasthan', terrain: 5, luxury: 8, adventure: 3, offbeat: 3, hybrid: true, stay: 7500, travel: 6000, activities: 2500,
+    tagline: 'Lakes ringed by Aravalli hills — the romantic middle ground.',
+    days: [
+      { title: 'Lake city', items: ['Lake-view haveli check-in', 'Lake Pichola boat ride', 'Rooftop dinner facing City Palace'] },
+      { title: 'Hills & forts', items: ['Sajjangarh Monsoon Palace hike', 'Vintage car museum', 'Bagore ki Haveli folk show'] },
+      { title: 'Countryside', items: ['Cycling tour of villages', 'Cooking class', 'Ambrai ghat sunset'] },
+    ] },
+  { id: 'meghalaya', name: 'Shillong & Cherrapunji', region: 'Meghalaya', terrain: 2, luxury: 4, adventure: 8, offbeat: 9, hybrid: false, stay: 3000, travel: 14000, activities: 2500,
+    tagline: 'Living root bridges, waterfalls and cloud forests.',
+    days: [
+      { title: 'Scotland of the East', items: ['Shillong café & music scene', 'Ward’s Lake', 'Khasi dinner'] },
+      { title: 'Root bridges', items: ['Double-decker living root bridge trek', 'Rainbow Falls swim', 'Homestay in Cherrapunji'] },
+      { title: 'Crystal rivers', items: ['Dawki river boat ride', 'Mawlynnong — cleanest village', 'Sunset at Laitlum canyons'] },
+    ] },
+  { id: 'pondicherry', name: 'Pondicherry', region: 'Tamil Nadu', terrain: 9, luxury: 5, adventure: 3, offbeat: 4, hybrid: false, stay: 4500, travel: 10000, activities: 1500,
+    tagline: 'French-quarter cafés and calm promenades.',
+    days: [
+      { title: 'White Town', items: ['Heritage villa check-in', 'Cycle through the French quarter', 'Promenade sunset'] },
+      { title: 'Auroville', items: ['Matrimandir viewing', 'Auroville bakery brunch', 'Paradise Beach'] },
+      { title: 'Slow coast', items: ['Surf lesson at Serenity Beach', 'Pottery village visit', 'Rooftop farewell dinner'] },
+    ] },
+];
