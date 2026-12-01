@@ -66,6 +66,7 @@ export const api = {
     const q = radius !== undefined ? `?radius=${encodeURIComponent(radius)}` : '';
     return request(`/api/matches/${userId}${q}`);
   },
+  getUserChats: (userId) => request(`/api/matches/${encodeURIComponent(userId)}/chats`),
   getQuiz: (matchId, viewerId) =>
     request(`/api/matches/${matchId}/quiz?viewer=${encodeURIComponent(viewerId)}`),
   answerQuiz: (matchId, viewerId, questionId, choice) =>
@@ -101,6 +102,7 @@ export const api = {
       )}&radius=${encodeURIComponent(radius)}`,
     ),
   createBooking: (payload) => request('/api/bookings', { method: 'POST', body: payload }),
+  getUserBookings: (userId) => request(`/api/bookings/user/${encodeURIComponent(userId)}`),
   getWeekendPlan: (matchId, viewerId) =>
     request(`/api/plans/${matchId}/weekend?viewer=${encodeURIComponent(viewerId)}`),
   getTripPlan: (matchId, viewerId) =>

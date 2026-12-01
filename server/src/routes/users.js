@@ -128,20 +128,51 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
-// PATCH /api/users/:id — live updates (age, radius, taste vector) from the dashboard
+// PATCH /api/users/:id — live updates (profile fields, age, location, radius, taste vector)
 router.patch('/:id', async (req, res, next) => {
   try {
+    const b = req.body || {};
     const patch = {};
-    if (req.body.age !== undefined) {
-      const nextAge = Number(req.body.age);
+    if (b.name !== undefined) {
+      const nextName = String(b.name || '').trim().slice(0, 40);
+      if (!nextName) throw new HttpError(400, 'Name is required');
+      patch.name = nextName;
+    }
+    if (b.age !== undefined) {
+      const nextAge = Number(b.age);
       if (!Number.isInteger(nextAge) || nextAge < 18 || nextAge > 99) {
         throw new HttpError(400, 'Age must be between 18 and 99');
       }
       patch.age = nextAge;
     }
-    if (req.body.matchRadiusKm !== undefined) patch.matchRadiusKm = clampRadius(req.body.matchRadiusKm);
-    if (req.body.tasteVector !== undefined) patch.tasteVector = normaliseVector(req.body.tasteVector);
-    await getUser(req.params.id);
+    if (b.gender !== undefined) {
+      if (!GENDERS.includes(b.gender)) throw new HttpError(400, 'Invalid gender');
+      patch.gender = b.gender;
+    }
+    if (b.preferredGender !== undefined) {
+      if (!PREFS.includes(b.preferredGender)) throw new HttpError(400, 'Invalid preferred gender');
+      patch.preferredGender = b.preferredGender;
+    }
+    if (b.neighbourhoodId !== undefined) {
+      const hood = NEIGHBOURHOODS.find((n) => n.id === b.neighbourhoodId);
+      if (!hood) throw new HttpError(400, 'Invalid neighbourhood');
+      patch.city = hood.label;
+      patch.latitude = hood.lat;
+      patch.longitude = hood.lng;
+    }
+    if (b.occupation !== undefined) {
+      patch.occupation = b.occupation ? String(b.occupation).trim().slice(0, 60) : null;
+    }
+    if (b.bio !== undefined) {
+      patch.bio = b.bio ? String(b.bio).trim().slice(0, 280) : null;
+    }
+    if (b.matchRadiusKm !== undefined) patch.matchRadiusKm = clampRadius(b.matchRadiusKm);
+    if (b.tasteVector !== undefined) patch.tasteVector = normaliseVector(b.tasteVector);
+
+    const existing = await getUser(req.params.id);
+    if (Object.keys(patch).length === 0) {
+      return res.json({ user: publicUser(existing) });
+    }
     const [u] = await getDb().update(users).set(patch).where(eq(users.id, req.params.id)).returning();
     res.json({ user: publicUser(u) });
   } catch (err) {

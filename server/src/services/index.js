@@ -334,3 +334,142 @@ export async function createConfirmedBooking({ matchId, restaurantId, scheduledT
     .returning();
   return { booking, pass: passPayload(booking, restaurant, me, partner) };
 }
+
+function toVec(v) {
+  if (Array.isArray(v)) return v.map(Number);
+  if (typeof v === 'string') {
+    return v
+      .replace(/^\{|\}$/g, '')
+      .split(',')
+      .filter(Boolean)
+      .map(Number);
+  }
+  return [];
+}
+
+/** Unlocked match threads with latest message summary for the Chats taskbar tab. */
+export async function listUserChats(userId) {
+  const me = await getUser(userId);
+  const rows = await query(
+    `
+    SELECT m.id AS match_id, m.distance_km, m.dots_unlocked, m.intuition_score, m.status, m.created_at AS match_created_at,
+           p.id AS partner_id, p.name, p.age, p.gender, p.city, p.latitude, p.longitude, p.occupation, p.bio, p.taste_vector,
+           lm.content AS last_content, lm.message_type AS last_type, lm.created_at AS last_at, lm.sender_id AS last_sender_id,
+           (SELECT COUNT(*)::int FROM messages msg WHERE msg.match_id = m.id) AS message_count
+    FROM matches m
+    JOIN users p ON p.id = CASE WHEN m.user_a_id = $1 THEN m.user_b_id ELSE m.user_a_id END
+    LEFT JOIN LATERAL (
+      SELECT content, message_type, created_at, sender_id
+      FROM messages
+      WHERE match_id = m.id
+      ORDER BY created_at DESC
+      LIMIT 1
+    ) lm ON TRUE
+    WHERE (m.user_a_id = $1 OR m.user_b_id = $1)
+      AND m.dots_unlocked = TRUE
+    ORDER BY COALESCE(lm.created_at, m.created_at) DESC
+    `,
+    [userId],
+  );
+
+  return {
+    chats: (rows || []).map((row) => {
+      const vec = toVec(row.taste_vector);
+      return {
+        matchId: row.match_id,
+        dotsUnlocked: Boolean(row.dots_unlocked),
+        status: row.status,
+        compatibility: compatibilityPct(me.tasteVector, vec),
+        distanceKm: +Number(row.distance_km || 0).toFixed(1),
+        intuitionScore: row.intuition_score,
+        messageCount: Number(row.message_count || 0),
+        lastMessage: row.last_content
+          ? {
+              content: row.last_content,
+              messageType: row.last_type,
+              createdAt: row.last_at,
+              senderId: row.last_sender_id,
+            }
+          : null,
+        profile: {
+          id: row.partner_id,
+          name: row.name,
+          age: row.age,
+          gender: row.gender,
+          city: row.city,
+          latitude: row.latitude,
+          longitude: row.longitude,
+          occupation: row.occupation,
+          bio: row.bio,
+        },
+      };
+    }),
+  };
+}
+
+/** Confirmed QR passes and proposed date invites for the Date Passes taskbar tab. */
+export async function listUserBookings(userId) {
+  const me = await getUser(userId);
+  const rows = await query(
+    `
+    SELECT b.id AS booking_id, b.match_id, b.status, b.scheduled_time, b.voucher_code, b.created_at,
+           r.id AS restaurant_id, r.name AS restaurant_name, r.area, r.cuisine_tag, r.budget_tier, r.discount_offer, r.promo_prefix,
+           p.id AS partner_id, p.name AS partner_name, p.age AS partner_age, p.city AS partner_city, p.occupation AS partner_occupation
+    FROM date_bookings b
+    JOIN matches m ON m.id = b.match_id
+    JOIN partner_restaurants r ON r.id = b.restaurant_id
+    JOIN users p ON p.id = CASE WHEN m.user_a_id = $1 THEN m.user_b_id ELSE m.user_a_id END
+    WHERE (m.user_a_id = $1 OR m.user_b_id = $1)
+    ORDER BY b.created_at DESC
+    `,
+    [userId],
+  );
+
+  return {
+    bookings: (rows || []).map((row) => {
+      const bookingObj = {
+        id: row.booking_id,
+        restaurantId: row.restaurant_id,
+        scheduledTime: row.scheduled_time,
+        voucherCode: row.voucher_code,
+      };
+      const restaurantObj = {
+        id: row.restaurant_id,
+        name: row.restaurant_name,
+        area: row.area,
+        cuisineTag: row.cuisine_tag,
+        budgetTier: row.budget_tier,
+        discountOffer: row.discount_offer,
+        promoPrefix: row.promo_prefix,
+      };
+      const partnerObj = {
+        id: row.partner_id,
+        name: row.partner_name,
+        age: row.partner_age,
+        city: row.partner_city,
+        occupation: row.partner_occupation,
+      };
+      return {
+        id: row.booking_id,
+        matchId: row.match_id,
+        status: row.status,
+        scheduledTime: row.scheduled_time,
+        voucherCode: row.voucher_code,
+        createdAt: row.created_at,
+        restaurant: {
+          id: row.restaurant_id,
+          name: row.restaurant_name,
+          area: row.area,
+          cuisineTag: row.cuisine_tag,
+          budgetTier: row.budget_tier,
+          discountOffer: row.discount_offer,
+        },
+        partner: partnerObj,
+        pass:
+          row.status === 'confirmed' && row.voucher_code
+            ? passPayload(bookingObj, restaurantObj, me, partnerObj)
+            : null,
+      };
+    }),
+  };
+}

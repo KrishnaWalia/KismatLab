@@ -251,7 +251,7 @@ export default function LandingView({ onStartOnboarding, onDemoLogin, demoLoadin
               <span>Chandigarh Tricity · 30–40 km · ±2 yrs</span>
             </motion.div>
 
-            <h1 className="font-display mt-6 text-5xl font-extrabold uppercase leading-[0.98] tracking-[-0.04em] text-[#F5F5F0] sm:text-6xl xl:text-[66px]">
+            <h1 className="font-brand mt-6 text-5xl font-extrabold uppercase leading-[0.98] text-[#F5F5F0] sm:text-6xl xl:text-[66px]">
               <MaskedLine delay={0.05}>Stop Swiping.</MaskedLine>
               <MaskedLine delay={0.14} className="text-[#FF3B5C]">
                 Date Different.
@@ -572,7 +572,7 @@ export default function LandingView({ onStartOnboarding, onDemoLogin, demoLoadin
       {/* ── MINIMAL FOOTER ────────────────────────────────────────────── */}
       <footer className="border-t border-white/[0.06] py-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="font-display text-lg font-extrabold tracking-[-0.04em] text-[#F5F5F0]">
+          <div className="font-brand text-lg font-extrabold text-[#F5F5F0]">
             kismatlab<span className="text-[#FF3B5C]">.</span>
           </div>
           <p className="text-xs text-zinc-500">

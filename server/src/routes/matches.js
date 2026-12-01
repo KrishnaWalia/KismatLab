@@ -7,11 +7,20 @@ import {
 } from '../lib/taste.js';
 import { geoMidpoint } from '../lib/geo.js';
 import { generatePartnerReply, openingLine } from '../lib/persona.js';
-import { HttpError, findMatches, resolvePair, publicUser, listMessages, createMessage, proposeDate, acceptDateCard } from '../services/index.js';
+import { HttpError, findMatches, listUserChats, resolvePair, publicUser, listMessages, createMessage, proposeDate, acceptDateCard } from '../services/index.js';
 
 const { matches, messages } = schema;
 const router = Router();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// GET /api/matches/:userId/chats — unlocked match threads with latest message summary
+router.get('/:userId/chats', async (req, res, next) => {
+  try {
+    res.json(await listUserChats(req.params.userId));
+  } catch (err) {
+    next(err);
+  }
+});
 
 // GET /api/matches/:userId?radius=30..40 — top-5 geo-filtered, cosine-ranked matches
 router.get('/:userId', async (req, res, next) => {

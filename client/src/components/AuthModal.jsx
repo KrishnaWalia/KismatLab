@@ -83,7 +83,7 @@ export default function AuthModal({ open, initialMode = 'login', onClose, onSucc
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#0B0B0D] px-6 py-4">
           <div>
-            <div className="font-display text-xl font-extrabold tracking-tight text-[#F5F5F0]">
+            <div className="font-brand text-xl font-extrabold text-[#F5F5F0]">
               kismatlab<span className="text-[#FF3B5C]">.</span>
             </div>
             <p className="text-xs text-zinc-400">

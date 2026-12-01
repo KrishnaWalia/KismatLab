@@ -54,6 +54,8 @@ export default function ChatPanel({
   externalMessage,
   onOpenPlanner,
   onViewQrPass,
+  onMessageChange,
+  onBookingChange,
 }) {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -193,6 +195,7 @@ export default function ChatPanel({
       saved = res.message;
     }
     upsertMessage(saved);
+    onMessageChange?.(saved);
   };
 
   const handleSendText = async (e) => {
@@ -236,6 +239,8 @@ export default function ChatPanel({
         updated = res.message;
       }
       upsertMessage(updated);
+      onMessageChange?.(updated);
+      onBookingChange?.(updated);
       confetti({
         particleCount: 55,
         spread: 60,
@@ -258,7 +263,10 @@ export default function ChatPanel({
     setError('');
     try {
       const res = await api.simulateReply(matchId, user.id);
-      if (res.message) upsertMessage(res.message);
+      if (res.message) {
+        upsertMessage(res.message);
+        onMessageChange?.(res.message);
+      }
     } catch (err) {
       setError(err.message);
     } finally {

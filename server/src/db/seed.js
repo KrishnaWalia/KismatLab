@@ -44,13 +44,13 @@ export async function ensureSeeded() {
   await initDb();
   const db = getDb();
   const { rows } = await db.execute(sql`SELECT COUNT(*)::int AS count FROM users WHERE is_seed = true`);
-  if (rows[0].count === 0) {
+  if (rows[0].count < SEED_PROFILES.length) {
     const res = await seed({ reset: false });
     console.log(`🌱  Seeded ${res.userCount} users and ${res.restCount} partner restaurants`);
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   seed()
     .then(({ userCount, restCount }) => {
       console.log(`✅  [${dbMode()}] Seeded ${userCount} users (1 demo + ${SEED_PROFILES.length - 2} local + 2 out-of-range) and ${restCount} partner restaurants`);

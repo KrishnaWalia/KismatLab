@@ -32,10 +32,10 @@ export default function Navbar({
             onClick={onGoHome}
             className="flex items-baseline gap-0.5 text-left focus:outline-none"
           >
-            <span className="font-display text-2xl font-extrabold tracking-[-0.04em] text-[#F5F5F0]">
+            <span className="font-brand text-2xl font-extrabold text-[#F5F5F0]">
               kismatlab
             </span>
-            <span className="font-display text-2xl font-extrabold text-[#FF3B5C]">.</span>
+            <span className="font-brand text-2xl font-extrabold text-[#FF3B5C]">.</span>
           </motion.button>
 
           <button

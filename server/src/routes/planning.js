@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { HttpError, midpointRestaurants, createConfirmedBooking, resolvePair } from '../services/index.js';
+import { HttpError, midpointRestaurants, createConfirmedBooking, listUserBookings, resolvePair } from '../services/index.js';
 import { weekendPlan, tripPlan } from '../lib/planner.js';
 
 export const restaurantsRouter = Router();
@@ -12,6 +12,15 @@ restaurantsRouter.get('/midpoint', async (req, res, next) => {
     if (!req.query.matchId) throw new HttpError(400, 'matchId is required');
     const radius = Math.min(25, Math.max(3, Number(req.query.radius) || 10));
     res.json(await midpointRestaurants(req.query.matchId, req.query.viewer, radius));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/bookings/user/:userId — confirmed QR passes and pending date invites for user
+bookingsRouter.get('/user/:userId', async (req, res, next) => {
+  try {
+    res.json(await listUserBookings(req.params.userId));
   } catch (err) {
     next(err);
   }

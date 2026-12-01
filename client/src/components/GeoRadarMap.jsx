@@ -34,6 +34,7 @@ export default function GeoRadarMap({
   hoveredId,
   onHover,
   onSelectMatch,
+  large = false,
 }) {
   const fenceR = radiusKm * SCALE;
 
@@ -80,7 +81,7 @@ export default function GeoRadarMap({
         </span>
       </div>
 
-      <div className="relative mt-2 w-full max-w-[230px]">
+      <div className={`relative mt-2 w-full ${large ? 'max-w-[320px]' : 'max-w-[230px]'}`}>
         <svg viewBox="0 0 320 320" className="w-full select-none overflow-visible">
           <defs>
             <radialGradient id="dark-fence-fill" cx="50%" cy="50%" r="50%">
