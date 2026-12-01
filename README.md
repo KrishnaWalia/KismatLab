@@ -65,6 +65,7 @@ KismatLab/
 │           ├── ChatPanel.jsx        # Real-time Socket.io chat + confirmed Date Pass cards
 │           ├── DateTripDrawer.jsx   # Boarding-pass restaurant deals, 48h Weekend & Dream Trip
 │           ├── QrPassModal.jsx      # Holographic alabaster/obsidian QR Date Pass modal
+│           ├── AuthModal.jsx        # Email + password sign-in & account creation modal
 │           └── DbStatusModal.jsx    # Live Neon / PostgreSQL telemetry & setup modal
 └── server/
     ├── .env.example                 # Neon DATABASE_URL template
@@ -84,11 +85,13 @@ KismatLab/
         ├── data/
         │   └── planning.js          # Tricity weekend activities & 3-day getaway destinations
         ├── lib/
+        │   ├── auth.js              # scrypt password hashing & Bearer session tokens
         │   ├── geo.js               # Spherical midpoint & Haversine distance helpers
         │   ├── persona.js           # Taste-grounded partner reply simulator
         │   ├── planner.js           # Weekend Blender, Dream Trip Blender & restaurant fit
         │   └── taste.js             # Mean-centred cosine similarity, radar, scope & quiz builder
         ├── routes/
+        │   ├── auth.js              # /api/auth/* (register, login, me, logout)
         │   ├── users.js             # /api/users/*
         │   ├── matches.js           # /api/matches/*
         │   └── planning.js          # /api/restaurants/*, /api/bookings, /api/plans/*
@@ -163,6 +166,9 @@ This repository uses npm workspaces (`client` + `server`) and includes [vercel.j
 
 ### REST Endpoints
 - `GET /api/health` — Returns `{ ok, db, host, pgVersion, extensions, counts }`.
+- `POST /api/auth/register` — Creates an account (`email`, `password` hashed with `scrypt`) and returns `{ token, user }`.
+- `POST /api/auth/login` — Authenticates `email` + `password` directly from PostgreSQL and returns `{ token, user }`.
+- `GET /api/auth/me` & `POST /api/auth/logout` — Hydrates or revokes the active Bearer session token in `sessions`.
 - `GET /api/users/meta` — Neighbourhood coordinates, 4 categories, 15 slider prompts, demo vector.
 - `POST /api/users/onboard` — Create/update a user with GPS coordinates, radius (`30–40`), and 15-element `tasteVector`.
 - `POST /api/users/demo-login` — Sign in with the deterministic Chandigarh demo user (`Rehaan`).

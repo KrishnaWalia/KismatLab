@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { initDb, dbMode, getDbHealth } from './db/client.js';
 import { ensureSeeded } from './db/seed.js';
 import usersRouter from './routes/users.js';
+import authRouter from './routes/auth.js';
 import matchesRouter from './routes/matches.js';
 import { restaurantsRouter, bookingsRouter, plansRouter } from './routes/planning.js';
 
@@ -51,6 +52,7 @@ export function createApp({ serveStatic = false } = {}) {
     }
   });
 
+  app.use('/api/auth', authRouter);
   app.use('/api/users', usersRouter);
   app.use('/api/matches', matchesRouter);
   app.use('/api/restaurants', restaurantsRouter);

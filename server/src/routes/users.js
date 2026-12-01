@@ -4,7 +4,9 @@ import { randomUUID } from 'node:crypto';
 import { getDb, schema } from '../db/client.js';
 import { DEMO_USER, NEIGHBOURHOODS } from '../db/seedData.js';
 import { QUESTIONS, CATEGORIES, normaliseVector } from '../lib/taste.js';
+import { hashPassword } from '../lib/auth.js';
 import { HttpError, clampRadius, getUser, publicUser } from '../services/index.js';
+import { createSession, getSessionUser } from './auth.js';
 
 const { users } = schema;
 const router = Router();
@@ -51,16 +53,34 @@ router.post('/onboard', async (req, res, next) => {
     };
 
     const db = getDb();
+    const authed = await getSessionUser(req);
+    if (authed) {
+      const [updated] = await db
+        .update(users)
+        .set({ ...values, profileCompleted: true })
+        .where(eq(users.id, authed.id))
+        .returning();
+      return res.json({ user: publicUser(updated), updated: true });
+    }
+
     const email = String(b.email || '').trim().toLowerCase();
     if (email) {
       const [existing] = await db.select().from(users).where(eq(users.email, email));
       if (existing) {
-        const [updated] = await db.update(users).set(values).where(eq(users.id, existing.id)).returning();
+        const [updated] = await db
+          .update(users)
+          .set({ ...values, profileCompleted: true })
+          .where(eq(users.id, existing.id))
+          .returning();
         return res.json({ user: publicUser(updated), updated: true });
       }
     }
     const [created] = await db.insert(users)
-      .values({ ...values, email: email || `${name.toLowerCase().replace(/[^a-z0-9]+/g, '')}-${randomUUID().slice(0, 6)}@kismatlab.local` })
+      .values({
+        ...values,
+        profileCompleted: true,
+        email: email || `${name.toLowerCase().replace(/[^a-z0-9]+/g, '')}-${randomUUID().slice(0, 6)}@kismatlab.local`,
+      })
       .returning();
     res.status(201).json({ user: publicUser(created) });
   } catch (err) {
@@ -72,15 +92,29 @@ router.post('/onboard', async (req, res, next) => {
 router.post('/demo-login', async (_req, res, next) => {
   try {
     const db = getDb();
+    const demoPass = hashPassword('demo1234');
     let [demo] = await db.select().from(users).where(eq(users.email, DEMO_USER.email));
-    if (!demo) [demo] = await db.insert(users).values(DEMO_USER).returning();
-    else {
+    if (!demo) {
+      [demo] = await db
+        .insert(users)
+        .values({ ...DEMO_USER, passwordHash: demoPass, profileCompleted: true })
+        .returning();
+    } else {
       // reset demo taste/radius so the showcase is always deterministic
       [demo] = await db.update(users)
-        .set({ tasteVector: DEMO_USER.tasteVector, matchRadiusKm: DEMO_USER.matchRadiusKm, latitude: DEMO_USER.latitude, longitude: DEMO_USER.longitude, city: DEMO_USER.city })
+        .set({
+          tasteVector: DEMO_USER.tasteVector,
+          matchRadiusKm: DEMO_USER.matchRadiusKm,
+          latitude: DEMO_USER.latitude,
+          longitude: DEMO_USER.longitude,
+          city: DEMO_USER.city,
+          profileCompleted: true,
+          passwordHash: demo.passwordHash || demoPass,
+        })
         .where(eq(users.id, demo.id)).returning();
     }
-    res.json({ user: publicUser(demo) });
+    const token = await createSession(demo.id);
+    res.json({ token, user: publicUser(demo) });
   } catch (err) {
     next(err);
   }

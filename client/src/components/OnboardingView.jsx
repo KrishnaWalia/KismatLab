@@ -69,7 +69,7 @@ function morphTraitLabel(q, val) {
   return 'Balanced Rhythm';
 }
 
-export default function OnboardingView({ onComplete, onBack }) {
+export default function OnboardingView({ authUser, onComplete, onBack }) {
   const [meta, setMeta] = useState(null);
   const [loadingMeta, setLoadingMeta] = useState(true);
   const [metaError, setMetaError] = useState('');
@@ -257,6 +257,11 @@ export default function OnboardingView({ onComplete, onBack }) {
             <h1 className="font-display mt-2 text-2xl font-extrabold text-[#F5F5F0] sm:text-3xl">
               {step === 1 ? 'Identity & Geo-Fence' : 'Lifestyle Telemetry Deck'}
             </h1>
+            {authUser?.email && (
+              <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-[#CCFF00]/30 bg-[#CCFF00]/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#CCFF00]">
+                ACCOUNT // {authUser.email}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-3">

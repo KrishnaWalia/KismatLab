@@ -9,6 +9,7 @@ import WorkspaceView from './components/WorkspaceView.jsx';
 import ConnectDotsModal from './components/ConnectDotsModal.jsx';
 import TasteTuneModal from './components/TasteTuneModal.jsx';
 import DbStatusModal from './components/DbStatusModal.jsx';
+import AuthModal from './components/AuthModal.jsx';
 
 const STORAGE_KEY = 'kismatlab_user_id';
 const EASE = [0.22, 1, 0.36, 1];
@@ -17,6 +18,9 @@ export default function App() {
   const [health, setHealth] = useState(null);
   const [healthRefreshing, setHealthRefreshing] = useState(false);
   const [dbModalOpen, setDbModalOpen] = useState(false);
+
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
 
   const [user, setUser] = useState(null);
   const [view, setView] = useState('landing');
@@ -43,30 +47,55 @@ export default function App() {
   useEffect(() => {
     refreshHealth();
 
+    const token = api.getAuthToken();
+    if (token) {
+      api
+        .getMe()
+        .then((res) => {
+          if (res.user) {
+            setUser(res.user);
+            localStorage.setItem(STORAGE_KEY, res.user.id);
+            setView(res.user.profileCompleted === false ? 'onboarding' : 'dashboard');
+          }
+        })
+        .catch(() => {
+          api.setAuthToken('');
+          localStorage.removeItem(STORAGE_KEY);
+        })
+        .finally(() => setRestoring(false));
+      return;
+    }
+
     const savedId = localStorage.getItem(STORAGE_KEY);
     if (!savedId) {
       setRestoring(false);
       return;
     }
-
     api
       .getUser(savedId)
       .then((res) => {
         if (res.user) {
           setUser(res.user);
-          setView('dashboard');
+          setView(res.user.profileCompleted === false ? 'onboarding' : 'dashboard');
         }
       })
       .catch(() => localStorage.removeItem(STORAGE_KEY))
       .finally(() => setRestoring(false));
   }, []);
 
-  const signInUser = (u) => {
+  const signInUser = (u, token) => {
+    if (token) api.setAuthToken(token);
     setUser(u);
     localStorage.setItem(STORAGE_KEY, u.id);
     setBannerError('');
-    setView('dashboard');
+    setAuthModalOpen(false);
+    setView(u.profileCompleted === false ? 'onboarding' : 'dashboard');
     refreshHealth();
+  };
+
+  const handleOpenAuth = (mode = 'login') => {
+    setAuthMode(mode);
+    setAuthModalOpen(true);
   };
 
   const handleDemoLogin = async () => {
@@ -74,7 +103,7 @@ export default function App() {
     setBannerError('');
     try {
       const res = await api.demoLogin();
-      signInUser(res.user);
+      signInUser(res.user, res.token);
     } catch (err) {
       setBannerError(err.message);
     } finally {
@@ -83,6 +112,8 @@ export default function App() {
   };
 
   const handleSignOut = () => {
+    api.logoutAuth().catch(() => {});
+    api.setAuthToken('');
     localStorage.removeItem(STORAGE_KEY);
     setUser(null);
     setActiveMatch(null);
@@ -110,9 +141,9 @@ export default function App() {
           view={view}
           health={health}
           demoLoading={demoLoading}
-          onGoHome={() => setView(user ? 'dashboard' : 'landing')}
+          onGoHome={() => setView(user ? (user.profileCompleted === false ? 'onboarding' : 'dashboard') : 'landing')}
           onGoDashboard={() => user && setView('dashboard')}
-          onGoOnboarding={() => setView('onboarding')}
+          onOpenAuth={handleOpenAuth}
           onDemoLogin={handleDemoLogin}
           onOpenTasteTune={() => setTasteTuneOpen(true)}
           onOpenDbStatus={() => {
@@ -146,7 +177,7 @@ export default function App() {
                   transition={{ duration: 0.22, ease: EASE }}
                 >
                   <LandingView
-                    onStartOnboarding={() => setView('onboarding')}
+                    onStartOnboarding={() => handleOpenAuth('register')}
                     onDemoLogin={handleDemoLogin}
                     demoLoading={demoLoading}
                   />
@@ -161,7 +192,11 @@ export default function App() {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.22, ease: EASE }}
                 >
-                  <OnboardingView onComplete={signInUser} onBack={() => setView('landing')} />
+                  <OnboardingView
+                    authUser={user}
+                    onComplete={(u) => signInUser({ ...u, profileCompleted: true })}
+                    onBack={() => (user ? handleSignOut() : setView('landing'))}
+                  />
                 </motion.div>
               )}
 
@@ -221,6 +256,14 @@ export default function App() {
             onSaved={(updated) => setUser(updated)}
           />
         )}
+
+        <AuthModal
+          open={authModalOpen}
+          initialMode={authMode}
+          onClose={() => setAuthModalOpen(false)}
+          onSuccess={({ token, user: authedUser }) => signInUser(authedUser, token)}
+          onDemoLogin={handleDemoLogin}
+        />
 
         <DbStatusModal
           open={dbModalOpen}

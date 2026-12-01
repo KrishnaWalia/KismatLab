@@ -1,33 +1,44 @@
 -- ═══════════════════════════════════════════════════════════════════════
--- KismatLab — Neon PostgreSQL schema
--- Applied automatically on server boot (idempotent) and by `npm run seed`.
+-- KismatLab — Neon PostgreSQL schema (idempotent)
 -- ═══════════════════════════════════════════════════════════════════════
 
--- Geospatial: earth_distance(ll_to_earth(lat, lng), ll_to_earth(lat, lng)) → metres
 CREATE EXTENSION IF NOT EXISTS cube;
 CREATE EXTENSION IF NOT EXISTS earthdistance;
 
 CREATE TABLE IF NOT EXISTS users (
-  id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name             TEXT NOT NULL,
-  email            TEXT NOT NULL UNIQUE,
-  age              INTEGER NOT NULL CHECK (age BETWEEN 18 AND 99),
-  gender           TEXT NOT NULL CHECK (gender IN ('male', 'female', 'non_binary')),
-  preferred_gender TEXT NOT NULL CHECK (preferred_gender IN ('male', 'female', 'everyone')),
-  city             TEXT NOT NULL,
-  latitude         DOUBLE PRECISION NOT NULL,
-  longitude        DOUBLE PRECISION NOT NULL,
-  match_radius_km  INTEGER NOT NULL DEFAULT 35 CHECK (match_radius_km BETWEEN 30 AND 40),
-  taste_vector     INTEGER[] NOT NULL CHECK (array_length(taste_vector, 1) = 15),
-  occupation       TEXT,
-  bio              TEXT,
-  is_demo          BOOLEAN NOT NULL DEFAULT FALSE,
-  is_seed          BOOLEAN NOT NULL DEFAULT FALSE,
-  created_at       TIMESTAMP NOT NULL DEFAULT NOW()
+  id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name              TEXT NOT NULL,
+  email             TEXT NOT NULL UNIQUE,
+  password_hash     TEXT,
+  profile_completed BOOLEAN NOT NULL DEFAULT TRUE,
+  age               INTEGER NOT NULL CHECK (age BETWEEN 18 AND 99),
+  gender            TEXT NOT NULL CHECK (gender IN ('male', 'female', 'non_binary')),
+  preferred_gender  TEXT NOT NULL CHECK (preferred_gender IN ('male', 'female', 'everyone')),
+  city              TEXT NOT NULL,
+  latitude          DOUBLE PRECISION NOT NULL,
+  longitude         DOUBLE PRECISION NOT NULL,
+  match_radius_km   INTEGER NOT NULL DEFAULT 35 CHECK (match_radius_km BETWEEN 30 AND 40),
+  taste_vector      INTEGER[] NOT NULL CHECK (array_length(taste_vector, 1) = 15),
+  occupation        TEXT,
+  bio               TEXT,
+  is_demo           BOOLEAN NOT NULL DEFAULT FALSE,
+  is_seed           BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at        TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
--- GiST index so the earth_box() pre-filter in the match query is index-assisted
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_completed BOOLEAN NOT NULL DEFAULT TRUE;
+
 CREATE INDEX IF NOT EXISTS users_geo_idx ON users USING gist (ll_to_earth(latitude, longitude));
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TIMESTAMP NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS sessions_user_idx ON sessions (user_id);
 
 CREATE TABLE IF NOT EXISTS matches (
   id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),

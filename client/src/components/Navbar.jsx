@@ -9,7 +9,7 @@ export default function Navbar({
   health,
   onGoHome,
   onGoDashboard,
-  onGoOnboarding,
+  onOpenAuth,
   onDemoLogin,
   demoLoading,
   onOpenTasteTune,
@@ -88,11 +88,10 @@ export default function Navbar({
             ))}
             <button
               type="button"
-              onClick={onDemoLogin}
-              disabled={demoLoading}
-              className="rounded-full bg-[#0B0B0D] px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[#CCFF00] transition hover:bg-zinc-800 disabled:opacity-60"
+              onClick={() => onOpenAuth('login')}
+              className="rounded-full bg-[#0B0B0D] px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[#CCFF00] transition hover:bg-zinc-800"
             >
-              {demoLoading ? 'LOADING…' : 'DEMO LOGIN'}
+              SIGN IN
             </button>
           </div>
         ) : (
@@ -130,19 +129,17 @@ export default function Navbar({
             <>
               <button
                 type="button"
-                onClick={onDemoLogin}
-                disabled={demoLoading}
+                onClick={() => onOpenAuth('login')}
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#141417] px-3 py-2 font-mono text-[11px] font-semibold text-[#F5F5F0] transition hover:border-white/25 lg:hidden"
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#CCFF00]" />
-                {demoLoading ? '…' : 'DEMO'}
+                SIGN IN
               </button>
               <MagneticButton
                 type="button"
-                onClick={onGoOnboarding}
+                onClick={() => onOpenAuth('register')}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#FF3B5C] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-[#FF3B5C]/25 transition hover:bg-[#ff264b] sm:px-5 sm:text-sm"
               >
-                Start Calibration
+                Create Account
               </MagneticButton>
             </>
           ) : (

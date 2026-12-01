@@ -8,6 +8,8 @@ export const users = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
+  passwordHash: text('password_hash'),
+  profileCompleted: boolean('profile_completed').notNull().default(true),
   age: integer('age').notNull(),
   gender: text('gender').notNull(), // male | female | non_binary
   preferredGender: text('preferred_gender').notNull(), // male | female | everyone
@@ -22,6 +24,18 @@ export const users = pgTable('users', {
   isSeed: boolean('is_seed').notNull().default(false),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 });
+
+export const sessions = pgTable(
+  'sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull().unique(),
+    expiresAt: timestamp('expires_at').notNull(),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('sessions_user_idx').on(t.userId)],
+);
 
 export const matches = pgTable(
   'matches',

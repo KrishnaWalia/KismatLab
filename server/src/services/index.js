@@ -20,7 +20,8 @@ export const clampRadius = (r) => Math.min(40, Math.max(30, Math.round(Number(r)
 export function publicUser(u) {
   if (!u) return null;
   return {
-    id: u.id, name: u.name, email: u.email, age: u.age, gender: u.gender, preferredGender: u.preferredGender,
+    id: u.id, name: u.name, email: u.email, profileCompleted: u.profileCompleted ?? true,
+    age: u.age, gender: u.gender, preferredGender: u.preferredGender,
     city: u.city, latitude: u.latitude, longitude: u.longitude, matchRadiusKm: u.matchRadiusKm,
     tasteVector: u.tasteVector, occupation: u.occupation, bio: u.bio, isDemo: u.isDemo,
   };
@@ -50,6 +51,7 @@ const MATCH_SQL = `
   FROM users u
   JOIN users c ON c.id <> u.id
   WHERE u.id = $1
+    AND c.profile_completed = TRUE
     AND (u.preferred_gender = 'everyone' OR c.gender = u.preferred_gender)
     AND c.age BETWEEN (u.age - 2) AND (u.age + 2)
     AND earth_box(ll_to_earth(u.latitude, u.longitude), $2 * 1000.0) @> ll_to_earth(c.latitude, c.longitude)
@@ -65,6 +67,7 @@ const OUT_OF_RANGE_SQL = `
   FROM users u
   JOIN users c ON c.id <> u.id
   WHERE u.id = $1
+    AND c.profile_completed = TRUE
     AND (u.preferred_gender = 'everyone' OR c.gender = u.preferred_gender)
     AND c.age BETWEEN (u.age - 2) AND (u.age + 2)
     AND earth_distance(ll_to_earth(u.latitude, u.longitude),
@@ -79,6 +82,7 @@ const OUT_OF_AGE_SQL = `
   FROM users u
   JOIN users c ON c.id <> u.id
   WHERE u.id = $1
+    AND c.profile_completed = TRUE
     AND (u.preferred_gender = 'everyone' OR c.gender = u.preferred_gender)
     AND (c.age < (u.age - 2) OR c.age > (u.age + 2))
     AND earth_box(ll_to_earth(u.latitude, u.longitude), $2 * 1000.0) @> ll_to_earth(c.latitude, c.longitude)

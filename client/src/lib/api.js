@@ -1,9 +1,29 @@
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const TOKEN_KEY = 'kismatlab_token';
+
+export function getAuthToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setAuthToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // ignore storage limits
+  }
+}
 
 async function request(path, options = {}) {
+  const token = getAuthToken();
   const res = await fetch(`${API_BASE}${path}`, {
     headers: {
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers || {}),
     },
     ...options,
@@ -20,9 +40,7 @@ async function request(path, options = {}) {
 
   if (!res.ok) {
     if (res.status >= 500 && (!text || text.trim().startsWith('<'))) {
-      throw new Error(
-        'Backend API server is not reachable. Check DATABASE_URL or server logs.',
-      );
+      throw new Error('Backend API server is not reachable. Check DATABASE_URL or server logs.');
     }
     throw new Error(data?.error || `Request failed (${res.status})`);
   }
@@ -30,6 +48,13 @@ async function request(path, options = {}) {
 }
 
 export const api = {
+  getAuthToken,
+  setAuthToken,
+  registerAuth: (payload) => request('/api/auth/register', { method: 'POST', body: payload }),
+  loginAuth: (payload) => request('/api/auth/login', { method: 'POST', body: payload }),
+  getMe: () => request('/api/auth/me'),
+  logoutAuth: () => request('/api/auth/logout', { method: 'POST' }),
+
   getHealth: () => request('/api/health'),
   getMeta: () => request('/api/users/meta'),
   demoLogin: () => request('/api/users/demo-login', { method: 'POST' }),

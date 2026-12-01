@@ -1,9 +1,10 @@
-// Seed script: `npm run seed` (from /server) → resets + seeds the database.
+// Seed script: `npm run seed` → resets + seeds the database.
 // The server also calls ensureSeeded() on boot, so an empty DB is never a dead end.
 import { pathToFileURL } from 'node:url';
 import { sql } from 'drizzle-orm';
 import { initDb, getDb, dbMode, schema } from './client.js';
 import { DEMO_USER, SEED_PROFILES, SEED_RESTAURANTS } from './seedData.js';
+import { hashPassword } from '../lib/auth.js';
 
 const emailFor = (name) => `${name.toLowerCase()}@kismatlab.demo`;
 
@@ -12,14 +13,23 @@ export async function seed({ reset = true } = {}) {
   const db = getDb();
 
   if (reset) {
-    await db.execute(sql`TRUNCATE date_bookings, messages, matches, partner_restaurants, users RESTART IDENTITY CASCADE`);
+    await db.execute(
+      sql`TRUNCATE sessions, date_bookings, messages, matches, partner_restaurants, users RESTART IDENTITY CASCADE`,
+    );
   }
 
+  const demoPasswordHash = hashPassword('demo1234');
   await db
     .insert(schema.users)
     .values([
-      { ...DEMO_USER },
-      ...SEED_PROFILES.map(({ outOfRange, ...p }) => ({ ...p, email: emailFor(p.name), matchRadiusKm: 35, isSeed: true })),
+      { ...DEMO_USER, passwordHash: demoPasswordHash, profileCompleted: true },
+      ...SEED_PROFILES.map(({ outOfRange, ...p }) => ({
+        ...p,
+        email: emailFor(p.name),
+        matchRadiusKm: 35,
+        isSeed: true,
+        profileCompleted: true,
+      })),
     ])
     .onConflictDoNothing();
 
@@ -40,7 +50,6 @@ export async function ensureSeeded() {
   }
 }
 
-// Run directly: node src/db/seed.js
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   seed()
     .then(({ userCount, restCount }) => {
